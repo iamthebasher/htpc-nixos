@@ -74,6 +74,19 @@ Singleton {
         dispatch(`hl.dsp.focus({ workspace = "empty" })`);
     }
 
+    // Resync the window list with Hyprland every few seconds. Quickshell's
+    // list follows Hyprland's open/close events and sometimes misses a
+    // close, leaving a phantom window: its tile shows running (even "not
+    // responding"), activating it focuses nothing, and the home screen
+    // thinks an app covers it and won't take the remote (2026-11-29:
+    // Stremio, then Foot, with Hyprland showing no windows at all).
+    Timer {
+        interval: 3000
+        running: true
+        repeat: true
+        onTriggered: Hyprland.refreshToplevels()
+    }
+
     // Closing. Close = a normal close request, like the app's own X button,
     // so it can save state. Apps with a `quit` command in Config (Steam,
     // which would only hide to the tray) run that instead. If the window is
