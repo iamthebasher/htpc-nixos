@@ -103,6 +103,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
     substituteInPlace data/${appId}.desktop \
       --replace-fail 'Exec=stremio %u' 'Exec=${finalAttrs.meta.mainProgram} %u' \
       --replace-fail 'DBusActivatable=true' ""
+
+    # Nix updates this package, so the app must not ask to. The startup check
+    # opens a "Client Update Available" dialog that needs a mouse. The manual
+    # button in the settings still works.
+    substituteInPlace src/app/enhanced/src/index.ts \
+      --replace-fail 'checkClientUpdate(false);' ""
   '';
 
   # build.rs runs `npx -y esbuild`, which needs the network. Bundle with
