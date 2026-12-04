@@ -83,6 +83,16 @@ in
           and would wake it.
         '';
       };
+      ignorePowerKey = mkOption {
+        type = types.bool;
+        default = true;
+        description = ''
+          Stop the remote's power button from shutting the machine down.
+          systemd-logind powers off on KEY_POWER from any device tagged
+          "power-switch". A bumped remote turned the HTPC off on 2026-12-03.
+          The case power button still works.
+        '';
+      };
     };
   };
 
@@ -132,6 +142,9 @@ in
 
       services.udev.extraRules = ''
         ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0406", ATTR{idProduct}=="2814", ATTR{power/control}="on", ATTR{power/wakeup}="${if cfg.remotes.mx3Pro.wakeFromSuspend then "enabled" else "disabled"}"
+      '' + optionalString cfg.remotes.mx3Pro.ignorePowerKey ''
+        # Remove the tag that systemd's 70-power-switch.rules adds, so logind ignores this device's power key.
+        ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_VENDOR_ID}=="0406", ENV{ID_MODEL_ID}=="2814", TAG-="power-switch"
       '';
     })
 
