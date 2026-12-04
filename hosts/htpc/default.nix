@@ -163,6 +163,12 @@
     # hashedPasswordFile pointed at a sops secret
   };
 
+  # sudo needs no password for the wheel group. Claude works on this box over
+  # SSH from Balthasar and cannot type a password. A rule for nixos-rebuild
+  # alone gives no extra safety: a rebuild can already change anything as root.
+  # SSH is key-only, so only Balthasar's key gets this access.
+  security.sudo.wheelNeedsPassword = false;
+
   # SSH from Balthasar, for working on the box without walking to the TV
   # (logs, hyprctl, quickshell prototyping). Key-only: no passwords, no
   # root login. Once secrets.nix turns the killswitch on, lanSubnets is

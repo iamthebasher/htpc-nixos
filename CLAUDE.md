@@ -98,6 +98,26 @@ backend output never switches Hyprland to HDR). Debugging over SSH needs XDG_RUN
 WAYLAND_DISPLAY=wayland-1 and HYPRLAND_INSTANCE_SIGNATURE (ls
 /run/user/1000/hypr). jq isn't installed on the box.
 
+2026-11-29/30 (worked on from a Balthasar session):
+- **8501e35 (deployed):** the TV shell's windows sit in a `Variants` over
+  named screens. Before, a TV hotplug left Qt's unnamed placeholder screen
+  and a black home screen.
+- **6d77a3a (deployed):** `hdrApps = [ ]`, so streams are SDR. NVIDIA on
+  Wayland offers Moonlight no HDR10 Vulkan colorspace ("No suitable
+  HDR-capable Vulkan devices found!"), which gave washed-out HDR. Nested
+  gamescope never mapped a window on NVIDIA either.
+- **39eb8bd (committed, NOT yet pushed or rebuilt):** Apps.qml calls
+  `Hyprland.refreshToplevels()` every 3s, which fixes phantom running tiles
+  left after a missed close event.
+- **Restarting quickshell after a rebuild:** it keeps its old store path,
+  so restart it with `HTPC_SHELL=tv`, or it comes up in dev mode. Find it
+  with `pgrep -f '^/[^ ]*/bin/quickshell -p'`; `pgrep -x` misses it.
+- **GPU plan:** swap the 3070 for an AMD card with native HDMI 2.1. FRL is
+  upstream behind a kernel parameter. The LG won't scale PC input, so
+  4K120 HDR has to come from the box. An RX 6600/7600 is the safe choice.
+  An Arc A380 depends on its DP-to-HDMI 2.1 converter chip working on
+  Linux, which is unverified. Afterwards: `hdrApps = [ "moonlight" ]`.
+
 2026-11-21, the TV UI: a quickshell config in `files/quickshell` (quickshell
 0.3.2), enabled with `services.htpc.desktop.hyprland.shell.enable`. It's
 deployed to /etc/htpc/quickshell and autostarted with `HTPC_SHELL=tv`.
@@ -141,8 +161,9 @@ nix-flatpak's own update options stay off. RowList's model is now the row
 count, so a changed value no longer jumps the selection to the top. Hydra
 Launcher (nixpkgs `hydralauncher`) is being tried on Balthasar first.
 
-Asher runs all `nix` commands (`nix flake check`, `nixos-rebuild`, etc.)
-himself — edit files, then hand off for verification.
+Claude may run `nix` commands on the HTPC itself, over SSH (agreed
+2026-12-03). sudo needs no password there. On Balthasar, Asher still runs
+all `nix` commands himself.
 
 ## Key decisions and the reasoning behind them
 
@@ -313,8 +334,23 @@ the worst place to have a silent mistake.**
 - sops setup: generate the age keys, fill in `.sops.yaml`, create
   `secrets/htpc.yaml`, fill in the REPLACE-ME values in
   `hosts/htpc/secrets.nix`, and uncomment its import (README "Secrets setup")
-- ProtonVPN real credentials + first real test of the killswitch module,
-  including `lanSubnets`
+- **ProtonVPN — URGENT, the HTPC is NOT on a VPN.** Found 2026-11-29: the
+  public IP is the bare ISP (Charter), and the ISP has sent torrenting
+  warnings. Until this is done, use only debrid streams (TorBox/StremThru,
+  plain HTTP), never P2P. State: `services.htpc.network.protonvpn` was never
+  enabled. The `./secrets.nix` import is commented out, `peerPublicKey` and
+  `endpoint` are still REPLACE-ME, `.sops.yaml` has placeholder keys, and
+  /var/lib/sops-nix doesn't exist. Plan:
+  1. Asher generates a SEPARATE Proton WireGuard config for the HTPC, on a
+     P2P server. Reusing Balthasar's key would conflict.
+  2. Claude reads only its Endpoint and PublicKey, never the private key.
+  3. Asher puts the private key in a root-only file himself
+     (/var/lib/protonvpn/private.key, like Balthasar's
+     /etc/nixos/stremio-vpn.nix) or in sops.
+  4. Enable the module: `lanSubnets`, Tailscale and Moonlight/Sunshine
+     reachable, Sober (Roblox) through `novpn`.
+  5. Rebuild, check the public IP is Proton, then test the killswitch
+     (drop wg0 and confirm nothing leaks).
 - First-run in-app setup for Stremio (dedicated account + AIOStreams),
   FreeTube, jellyfin-mpv-shim, the Arr stack, Jellyfin Live TV, and MakeMKV
   (README "First-run manual steps")
