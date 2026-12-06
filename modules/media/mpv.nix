@@ -46,7 +46,7 @@ in
       example = literalExpression "[ pkgs.mpvScripts.sponsorblock ]";
       description = ''
         mpv script packages baked into mpv-htpc. Source modules append to
-        this (e.g. youtube.nix adds SponsorBlock) instead of wrapping their
+        this instead of wrapping their
         own mpv. Hand-written .lua scripts can still go in configDir/scripts.
       '';
     };

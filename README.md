@@ -80,7 +80,6 @@ modules/
   media/arr.nix                    services.htpc.media.arr.enable — Sonarr/Radarr/Prowlarr/Transmission (+Bazarr)
   media/jellyfin.nix               services.htpc.media.jellyfin.{server,client}.enable
   media/iptv.nix                   services.htpc.media.iptv.enable — M3U playlist -> mpv-htpc
-  media/youtube.nix                services.htpc.media.youtube.enable — FreeTube + SponsorBlock
   media/dvd.nix                    services.htpc.media.dvd.{play,rip}.enable
   media/ota.nix                    services.htpc.media.ota.enable — HDHomeRun lineup -> mpv-htpc
   media/gaming.nix                 services.htpc.gaming.{steam,moonlight,heroic,lutris}.enable
@@ -181,7 +180,6 @@ declare. Each module has a comment with details; the short list:
   home-manager deploys and switches on, so no external-player setting is
   needed. (Plain `pkgs.stremio`: set External player to
   `/run/current-system/sw/bin/mpv-htpc` instead.)
-- **FreeTube**: Settings → External Player → mpv, custom executable `mpv-htpc`.
 - **jellyfin-mpv-shim**: `mpv_ext: true`, `mpv_ext_path` → `mpv-htpc` in its `conf.json`.
 - **Arr stack**: connect Prowlarr → Sonarr/Radarr, add Transmission as the
   download client, set root folders under `/srv/media`.

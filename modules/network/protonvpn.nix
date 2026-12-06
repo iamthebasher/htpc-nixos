@@ -21,6 +21,7 @@ let
   # in-tunnel DNS stays in the tunnel even for bypass apps: it's only
   # reachable there, and resolv.conf points at it while the VPN is up
   dnsV4 = filter (a: !(hasInfix ":" a)) cfg.dns;
+  dnsV6 = filter (hasInfix ":") cfg.dns;
 
   novpn = pkgs.writeShellScriptBin "novpn" ''
     # novpn <command> [args...]: run a program outside the VPN.
@@ -40,9 +41,15 @@ in
     '';
 
     interfaceAddress = mkOption {
-      type = types.str;
-      example = "10.2.0.2/32";
-      description = "This device's tunnel address, from ProtonVPN's WireGuard config export.";
+      # one address, or a list: newer Proton configs give an IPv6 one too
+      type = with types; coercedTo str (a: [ a ]) (listOf str);
+      example = [ "10.2.0.2/32" "2a07:b944::2:2/128" ];
+      description = ''
+        This device's tunnel address or addresses, from ProtonVPN's WireGuard
+        config export (its Address line). Give the IPv6 one too if the export
+        has it. Without it, IPv6 traffic goes into the tunnel and fails, so
+        apps wait for IPv4 instead.
+      '';
     };
 
     privateKeyFile = mkOption {
@@ -122,10 +129,25 @@ in
   config = mkIf cfg.enable (mkMerge [
     {
       networking.wg-quick.interfaces.protonvpn = {
-        address = [ cfg.interfaceAddress ];
+        address = cfg.interfaceAddress;
         dns = cfg.dns;
         privateKeyFile = cfg.privateKeyFile;
         autostart = true;
+
+        # Tailscale keeps its tailnet routes in routing table 52. wg-quick adds
+        # its own rules ("not fwmark 51820 -> tunnel table") with no fixed
+        # priority. If wg-quick starts after tailscaled, its rules sit before
+        # Tailscale's, and traffic for 100.x peers goes into the VPN instead.
+        # This rule looks in table 52 first. The table has no default route,
+        # so all other traffic falls through to wg-quick's rules as before.
+        postUp = optionalString config.services.tailscale.enable ''
+          ${pkgs.iproute2}/bin/ip -4 rule add priority 5100 lookup 52
+          ${pkgs.iproute2}/bin/ip -6 rule add priority 5100 lookup 52
+        '';
+        preDown = optionalString config.services.tailscale.enable ''
+          ${pkgs.iproute2}/bin/ip -4 rule del priority 5100 lookup 52 || true
+          ${pkgs.iproute2}/bin/ip -6 rule del priority 5100 lookup 52 || true
+        '';
 
         peers = [{
           publicKey = cfg.peerPublicKey;
@@ -212,6 +234,7 @@ in
           chain route_out {
             type route hook output priority mangle; policy accept;
             ${optionalString (dnsV4 != [ ]) "meta skgid ${gid} ip daddr { ${concatStringsSep ", " dnsV4} } return"}
+            ${optionalString (dnsV6 != [ ]) "meta skgid ${gid} ip6 daddr { ${concatStringsSep ", " dnsV6} } return"}
             meta skgid ${gid} meta mark set ${wgMark} ct mark set ${wgMark}
           }
 

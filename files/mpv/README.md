@@ -20,9 +20,6 @@ Ported from the old HTPC's `~/.config/mpv` on 2026-09-26.
   (`DISPLAY_OUTPUT = "HDMI-A-1"` — check with `kscreen-doctor -o` on the HTPC).
 - `scripts/modernx.lua` + `fonts/` — ModernX on-screen controller (`osc=no`
   in mpv.conf disables the stock one).
-- SponsorBlock comes from nixpkgs (`pkgs.mpvScripts.sponsorblock`, added by
-  `modules/media/youtube.nix`), not vendored here. Its options are in
-  `script-opts/sponsorblock.conf`.
 - Interpolation is mpv's built-in (`interpolation=yes`, `tscale=oversample`).
   The old setup's custom mpv build with HopperRender, and SVP before that,
   were both already disabled and aren't ported.

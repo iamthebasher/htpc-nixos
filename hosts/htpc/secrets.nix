@@ -25,19 +25,10 @@
     };
   };
 
-  services.htpc.network.protonvpn = {
-    enable = true;
-    privateKeyFile = config.sops.secrets.protonvpn-private-key.path;
-
-    # From ProtonVPN's WireGuard config export. Not secret (the private key
-    # is the only secret part), so these are plain values — fill them in.
-    interfaceAddress = "10.2.0.2/32";
-    peerPublicKey = "REPLACE-ME";
-    endpoint = "REPLACE-ME:51820"; # must be an IP, not a hostname
-
-    # the home LAN — adjust to the real subnet
-    lanSubnets = [ "192.168.1.0/24" ];
-  };
+  # ProtonVPN is set in ./default.nix for now, with its key in a root-only
+  # file. To move the key into sops, put it in secrets/htpc.yaml and set:
+  #   services.htpc.network.protonvpn.privateKeyFile =
+  #     config.sops.secrets.protonvpn-private-key.path;
 
   services.htpc.media.iptv = {
     enable = true;

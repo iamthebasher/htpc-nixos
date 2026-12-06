@@ -15,7 +15,6 @@
     ./media/arr.nix
     ./media/jellyfin.nix
     ./media/iptv.nix
-    ./media/youtube.nix
     ./media/dvd.nix
     ./media/ota.nix
     ./media/gaming.nix

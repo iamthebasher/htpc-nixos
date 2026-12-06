@@ -41,7 +41,8 @@
       # Stremio Enhanced's class is io.github.revenge977.StremioLinuxShellEnhanced
       # (fullscreen also hides its GTK title bar)
       # Sober (Roblox) is org.vinegarhq.Sober
-      fullscreenApps = [ "moonlight" "open-tv" "StremioLinuxShellEnhanced" "sober" ];
+      # VacuumTube (YouTube TV UI) is rocks.shy.VacuumTube
+      fullscreenApps = [ "moonlight" "open-tv" "StremioLinuxShellEnhanced" "sober" "vacuumtube" ];
       # TV in HDR while these are open. Empty for now: the RTX 3070 can't give
       # Moonlight an HDR10 output on Wayland (washed out), so streams are SDR.
       # Back to [ "moonlight" ] with an AMD card.
@@ -71,7 +72,6 @@
         client.enable = true;
       };
 
-      youtube.enable = true;
       dvd = {
         play.enable = true;
         # off 2026-11-19: nixpkgs' makemkv-oss 2.0.0 fails with a hash mismatch
@@ -98,7 +98,33 @@
     system.flatpakUpdate.enable = true;
 
     network.tailscale.enable = true; # `sudo tailscale up` once to log in
-    # network.protonvpn.enable is set in ./secrets.nix — it needs the private key secret
+
+    # Whole-system ProtonVPN with a killswitch. Nothing leaves the box except
+    # through the tunnel, the LAN, Tailscale or `novpn`.
+    network.protonvpn = {
+      enable = true;
+      # A root-only file put on the box by hand (chmod 600), never in the repo.
+      # It moves to sops (./secrets.nix) once sops is set up. It is a string,
+      # not a Nix path, so the key is never copied into the Nix store.
+      privateKeyFile = "/var/lib/protonvpn/private.key";
+
+      # From this machine's own Proton WireGuard export (a P2P server, not
+      # Balthasar's key). These are not secret: only the private key is.
+      interfaceAddress = [ "10.2.0.2/32" "2a07:b944::2:2/128" ];
+      dns = [ "10.2.0.1" "2a07:b944::2:1" ];
+      peerPublicKey = "+9owkp2UcdRUGMNQC2x0pM5mMPRtm39gb2lIsJ92nBU=";
+      endpoint = "149.88.30.30:51820";
+
+      # the home LAN: SSH from Balthasar, Moonlight, phones
+      lanSubnets = [ "192.168.50.0/24" ];
+
+      # `novpn <command>` runs one program outside the tunnel, for apps that
+      # refuse VPN addresses
+      splitTunnel = {
+        enable = true;
+        users = [ "htpc" ];
+      };
+    };
   };
 
   # Fred TV (Open TV) for IPTV — flathub only, not in nixpkgs. Installed
@@ -118,6 +144,11 @@
       # Linux client). Flathub only. Sign in on first launch; it takes a
       # controller. Ribbon tile "Roblox" in files/quickshell/Config.qml
       "org.vinegarhq.Sober"
+      # VacuumTube: the YouTube TV web app (youtube.com/tv) in a desktop
+      # window, with its own ad block and SponsorBlock. It replaced FreeTube +
+      # mpv: yt-dlp breaks too often to rely on. Flathub only. Ribbon tile
+      # "YouTube" in files/quickshell/Config.qml
+      "rocks.shy.VacuumTube"
     ];
     # updates: services.htpc.system.flatpakUpdate (above), not nix-flatpak's
   };

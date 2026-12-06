@@ -186,8 +186,9 @@ Bigscreen and other TV UIs, plus small scripts. No display manager on
 purpose. Dropped with KDE: KDE Connect (phone remote, to be redesigned in
 the quickshell phase), the KWin fullscreen rules (now Hyprland window
 rules via `fullscreenApps`), and the portal pre-authorization. No HDMI-CEC
-(would need a USB adapter, not wanted). FreeTube is to be swapped for
-VacuumTube (flatpak) later.
+(would need a USB adapter, not wanted). YouTube is VacuumTube (flatpak
+rocks.shy.VacuumTube, 2026-12-06), replacing FreeTube + mpv: yt-dlp breaks
+too often. It has its own SponsorBlock, so mpv no longer ships one.
 
 **Content strategy is hybrid, weighted toward Stremio.** Debrid/TorBox died
 as a viable option (TorBox rewrote its ToS in July 2026 to start collecting
@@ -222,9 +223,18 @@ saves/restores the clock across reboots to break that loop (no killswitch
 exception needed). `modules/network/protonvpn.nix` has the wg-quick
 interface + deny-by-default nftables killswitch, plus a `lanSubnets`
 option. Without it the killswitch would also block Moonlight→Balthasar,
-LAN clients reaching Jellyfin, and the HDHomeRun. The VPN is enabled from
-`hosts/htpc/secrets.nix`, which isn't imported until `secrets/htpc.yaml`
-exists. Neither module has been tested against real hardware or network yet.
+LAN clients reaching Jellyfin, and the HDHomeRun.
+2026-12-06: live on the HTPC, enabled in `hosts/htpc/default.nix` (P2P
+server 149.88.30.30, IPv4 + IPv6 tunnel addresses, LAN 192.168.50.0/24).
+The private key is a root-only file, /var/lib/protonvpn/private.key, until
+sops is set up. Tested: public IP is Proton on v4 and v6, DNS only goes to
+Proton, and with the tunnel stopped v4, v6 and DNS are all blocked. Found
+then: wg-quick adds its policy rules with no fixed priority, so when it
+starts after tailscaled they land before Tailscale's table 52 and tailnet
+traffic went into the VPN. A postUp rule `priority 5100 lookup 52` fixes it.
+`interfaceAddress` now takes a list. Deploying over SSH: `nixos-rebuild`
+under sudo refuses the clone (git ownership), so build as htpc, then run
+`sudo <result>/bin/switch-to-configuration test|boot`.
 2026-11-20: `splitTunnel` added. `novpn <cmd>` runs a program as group
 `novpn` (via `sg`). nftables gives that group's packets wg-quick's fwmark
 (51820), so they route outside the tunnel. It also masquerades them and
@@ -245,11 +255,10 @@ secrets.nix. `modules/` doesn't depend on sops-nix, so flake-input users
 can bring their own secrets tool.
 
 **Every source goes through mpv-htpc, including plugins.**
-`services.htpc.media.mpv.scripts` lets modules add mpv scripts (youtube.nix
-adds SponsorBlock) instead of wrapping a second mpv. The IPTV, OTA and DVD
+`services.htpc.media.mpv.scripts` lets modules add mpv scripts instead of wrapping a second mpv. The IPTV, OTA and DVD
 modules each ship a small launcher script (`iptv`, `ota-tv`, `dvd-play`)
 that calls mpv-htpc. Apps with an external-player setting (Stremio,
-FreeTube, jellyfin-mpv-shim) have to be pointed at mpv-htpc by hand on
+jellyfin-mpv-shim) have to be pointed at mpv-htpc by hand on
 first run, because their settings live in app state rather than in
 declarable files.
 
@@ -334,25 +343,11 @@ the worst place to have a silent mistake.**
 - sops setup: generate the age keys, fill in `.sops.yaml`, create
   `secrets/htpc.yaml`, fill in the REPLACE-ME values in
   `hosts/htpc/secrets.nix`, and uncomment its import (README "Secrets setup")
-- **ProtonVPN — URGENT, the HTPC is NOT on a VPN.** Found 2026-11-29: the
-  public IP is the bare ISP (Charter), and the ISP has sent torrenting
-  warnings. Until this is done, use only debrid streams (TorBox/StremThru,
-  plain HTTP), never P2P. State: `services.htpc.network.protonvpn` was never
-  enabled. The `./secrets.nix` import is commented out, `peerPublicKey` and
-  `endpoint` are still REPLACE-ME, `.sops.yaml` has placeholder keys, and
-  /var/lib/sops-nix doesn't exist. Plan:
-  1. Asher generates a SEPARATE Proton WireGuard config for the HTPC, on a
-     P2P server. Reusing Balthasar's key would conflict.
-  2. Claude reads only its Endpoint and PublicKey, never the private key.
-  3. Asher puts the private key in a root-only file himself
-     (/var/lib/protonvpn/private.key, like Balthasar's
-     /etc/nixos/stremio-vpn.nix) or in sops.
-  4. Enable the module: `lanSubnets`, Tailscale and Moonlight/Sunshine
-     reachable, Sober (Roblox) through `novpn`.
-  5. Rebuild, check the public IP is Proton, then test the killswitch
-     (drop wg0 and confirm nothing leaks).
+- ProtonVPN: live on the HTPC since 2026-12-06 (see the VPN entry above).
+  Left to do: move the key from /var/lib/protonvpn/private.key into sops,
+  and wrap Sober in `novpn` only if Roblox refuses the VPN.
 - First-run in-app setup for Stremio (dedicated account + AIOStreams),
-  FreeTube, jellyfin-mpv-shim, the Arr stack, Jellyfin Live TV, and MakeMKV
+  VacuumTube (sign-in), jellyfin-mpv-shim, the Arr stack, Jellyfin Live TV, and MakeMKV
   (README "First-run manual steps")
 - MakeMKV: `dvd.rip` turned off 2026-11-19 because nixpkgs' makemkv-oss 2.0.0
   fails with a hash mismatch. Turn it back on in hosts/htpc/default.nix once
