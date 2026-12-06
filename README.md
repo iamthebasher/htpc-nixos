@@ -90,7 +90,7 @@ home/default.nix                   home-manager module (imported as a NixOS modu
 pkgs/stremio-linux-shell-enhanced/ Stremio Enhanced on the native GTK/WebKit shell, built from source
 files/hyprland/hyprland.lua        static half of the Hyprland config (the module appends the generated half -> /etc/htpc/hyprland.lua)
 files/mpv/                         mpv config dir referenced by modules/media/mpv.nix
-files/stremio-enhanced/            Stremio Enhanced plugins: MpvHandoffShell (-> mpv-htpc), RemoteKeys (remote buttons)
+files/stremio-enhanced/            Stremio Enhanced plugins: MpvHandoffShell (-> mpv-htpc), RemoteKeys (remote buttons), RemoteFocus (TV-style focus)
 ```
 
 ## Secrets setup (sops-nix)

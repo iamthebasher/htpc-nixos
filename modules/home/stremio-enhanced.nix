@@ -7,7 +7,11 @@
 #   and sends the stream to the handoff listener on 127.0.0.1:7777
 #   (services.htpc.media.stremio.mpvHandoff), which runs mpv. Backs out of
 #   Stremio's player screen when mpv closes.
-# - RemoteKeys: remote Back/Search/List/Home while browsing Stremio.
+# - RemoteKeys: remote Back/Search/List/Home while browsing Stremio. On a
+#   main page, Back goes to the tab bar first, then home.
+# - RemoteFocus: makes the arrow-key focus feel like a TV app. Back returns
+#   to the item you opened, focus starts on episodes, streams or titles, and
+#   the focused item stays in the middle of the screen with an outline.
 # - MpvHandoff: the older handoff plugin, for the Electron build.
 { config, lib, pkgs, ... }:
 
@@ -17,7 +21,7 @@ let
 in
 {
   options.programs.stremio-enhanced.plugins = lib.mkOption {
-    type = lib.types.listOf (lib.types.enum [ "MpvHandoffShell" "RemoteKeys" "MpvHandoff" ]);
+    type = lib.types.listOf (lib.types.enum [ "MpvHandoffShell" "RemoteKeys" "RemoteFocus" "MpvHandoff" ]);
     default = [ ];
     example = [ "MpvHandoffShell" "RemoteKeys" ];
     description = "Plugins from this repo to install into ~/.config/stremio-enhanced/plugins and enable.";

@@ -1,7 +1,7 @@
 /**
  * @name RemoteKeys
  * @description Remote-control buttons for Stremio's UI: Back, Search, List (library), Home.
- * @version 1.2.0
+ * @version 1.3.1
  * @author asher
  */
 // Works in both stremio-enhanced builds (Electron and the Rust/WebKit shell):
@@ -59,6 +59,20 @@
       pressEscape();
       return "close overlay";
     }
+    // Main pages (the ones with a tab in the top bar), like TV apps:
+    // Back from the content goes up to the page's tab, so the tab bar is one
+    // press away from anywhere. Back from the tab bar goes home.
+    if (isMainPage(route)) {
+      // Stremio keeps old pages in the DOM, hidden at 0x0, each with its own
+      // tab bar. Only the visible one can take focus.
+      const tab = [...document.querySelectorAll('a[class*="nav-tab-button"][class*="selected"]')]
+        .find((t) => t.getBoundingClientRect().width > 0);
+      if (tab && !(el && el.closest('[class*="nav-tab-button"], [class*="horizontal-nav"]'))) {
+        tab.focus();
+        return "focus the tab bar";
+      }
+      if (!isHome(route)) return home();
+    }
     if (isHome(route)) return "at home, nothing to do";
     goBackFrom(page(route), 3);
     return "history.back from " + page(route);
@@ -70,6 +84,9 @@
   // until the page actually changes.
   function page(route) { return route.split("?")[0]; }
   function isHome(route) { return route === "" || route === "#" || page(route) === "#/"; }
+  function isMainPage(route) {
+    return isHome(route) || /^#\/(discover|library|calendar|addons|settings)(\/|$)/.test(page(route));
+  }
   function goBackFrom(from, tries) {
     history.back();
     setTimeout(function () {
@@ -117,5 +134,5 @@
     log(action());
   }, true);
 
-  log("running v1.2");
+  log("running v1.3.1");
 })();
