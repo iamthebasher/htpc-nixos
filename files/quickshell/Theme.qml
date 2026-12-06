@@ -41,7 +41,7 @@ Singleton {
 
     // drop shadows (theme.nix glass.shadow-*: light from above, falls slightly below)
     readonly property color shadowSubtle: "#44101010"   // everything
-    readonly property color shadowHeavy:  "#b0000000"   // pill, selected tile, dialogs
+    readonly property color shadowHeavy:  "#b0000000"   // dock bar, selected tile, dialogs
 
     readonly property int anim: 160   // ms, matches Hyprland's calm curves
 }

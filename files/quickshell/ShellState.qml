@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 
 // What the shell is showing, shared by its windows, and the remote-key logic:
-//   Home   -> over an app: the ribbon; again: the home screen
+//   Home   -> over an app: the dock; again: the home screen
 //   Search -> launcher (only on the home screen: in apps it's the app's key)
 //   Back   -> close whatever is open
 // On the TV, Home is a Hyprland bind (`qs ipc call shell home`), so it works
@@ -22,7 +22,7 @@ Singleton {
     readonly property bool appOpen: dev ? devAppOpen
         : (Hyprland.focusedWorkspace !== null && Hyprland.focusedWorkspace.toplevels.values.length > 0)
 
-    // Home: over an app, bring up the ribbon; pressed again (ribbon up), go
+    // Home: over an app, bring up the dock; pressed again (dock up), go
     // to the home screen; anything else open, close it.
     function home() {
         if (mode === "switcher") {

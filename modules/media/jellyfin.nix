@@ -14,6 +14,13 @@ in
       jellyfin-mpv-shim, which plays Jellyfin content through mpv-htpc so
       the same shader/HDR config applies as every other source
     '';
+
+    desktop.enable = mkEnableOption ''
+      Jellyfin Desktop (nixpkgs jellyfin-desktop, formerly Jellyfin Media
+      Player), a client you browse from the couch. Start it with
+      `jellyfin-desktop --fullscreen --tv` for its TV layout. It plays video
+      with its own built-in mpv, so mpv-htpc's shaders do not apply to it
+    '';
   };
 
   config = mkMerge [
@@ -41,8 +48,10 @@ in
       # through mpv-htpc, set in ~/.config/jellyfin-mpv-shim/conf.json:
       #   "mpv_ext": true,
       #   "mpv_ext_path": "/run/current-system/sw/bin/mpv-htpc"
-      # TODO: decide whether a couch-browsable client (Jellyfin Media
-      # Player) is wanted too, and whether it can be pointed at mpv-htpc.
+    })
+
+    (mkIf cfg.desktop.enable {
+      environment.systemPackages = [ pkgs.jellyfin-desktop ];
     })
   ];
 }

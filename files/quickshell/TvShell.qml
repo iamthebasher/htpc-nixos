@@ -7,7 +7,7 @@ import Quickshell.Wayland
 //  - Home: Hyprland's background layer, under every app. Home = an empty
 //    workspace, so it shows whenever nothing covers it. It takes the remote's
 //    keys only then (and only when no overlay is up).
-//  - Overlays: the overlay layer, above everything, only while the ribbon,
+//  - Overlays: the overlay layer, above everything, only while the dock,
 //    launcher or settings is open; takes the keys while up. Hyprland blurs
 //    behind it (layer rule on the "htpc-overlay" namespace), so its glass
 //    doesn't blur in-window.
@@ -65,7 +65,6 @@ Scope {
                     id: homeScreen
                     anchors.fill: parent
                     focus: true
-                    onSettingsRequested: ShellState.settings()
                     // Search reaches us only when the home screen has focus (no app
                     // covering it); in an app the app gets it. Not a Hyprland bind.
                     Keys.onPressed: event => {
@@ -100,7 +99,7 @@ Scope {
                         else return;
                         event.accepted = true;
                     }
-                    RibbonOverlay { id: switcher; anchors.fill: parent; glassBackdrop: null; open: ShellState.mode === "switcher"; onCloseRequested: ShellState.back() }
+                    Dock          { id: switcher; anchors.fill: parent; glassBackdrop: null; items: Apps.switcher; open: ShellState.mode === "switcher"; onCloseRequested: ShellState.back() }
                     Launcher      { id: launcher; anchors.fill: parent; glassBackdrop: null; open: ShellState.mode === "launcher"; onCloseRequested: ShellState.back() }
                     SettingsPanel { id: settings; anchors.fill: parent; glassBackdrop: null; open: ShellState.mode === "settings"; onCloseRequested: ShellState.back() }
                 }

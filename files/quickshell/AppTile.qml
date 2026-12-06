@@ -2,30 +2,39 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 
-// One app on the ribbon: a glass card with the app icon. Grows and gets the
-// sunlit "active" edge when selected; a dot marks apps that are running.
+// One app on the dock: a rounded square. The selected tile grows and gets
+// the sunlit "active" edge; a dot marks apps that are running.
+//
+// The picture, in order:
+//  1. A full-bleed square image from Config.iconsDir named after the app
+//     ("YouTube.png"), cut to the rounded square. This is how the dock gets
+//     Android-style icons: Android app icons are full squares that the
+//     launcher cuts to one shape, so every tile matches. They are the apps'
+//     logos, so they stay on the machine, not in the repo.
+//  2. Otherwise the app's normal icon on a glass plate.
+// Sizes are PLACEHOLDERS, to tune on the TV.
 Item {
     id: tile
     required property var app
     property bool selected: false
-    property var track: 0   // the ribbon's scroll position, for the glass blur
+    property var track: 0   // the dock's scroll position, for the glass blur
     // what the glass blurs; null on the TV overlay layer (Hyprland blurs there)
     property Item glassBackdrop: Theme.backdrop
 
-    width: Theme.px(208)
-    height: Theme.px(124)
+    readonly property real size: Theme.px(112)
+    readonly property real radius: Theme.px(26)
+    width: size
+    height: size
     z: selected ? 1 : 0
 
-    readonly property string iconName: app.kind === "home" ? "go-home" : (app.icon || "")
-    readonly property string iconSource: iconName ? Quickshell.iconPath(iconName, true) : ""
-    // custom card image (Settings > App cards), if one is set for this app
-    readonly property string cardImage: Prefs.cards[app.name] || ""
-    readonly property bool hasCard: cardImage !== "" && cardImg.status !== Image.Error
+    readonly property string iconSource: app.icon ? Quickshell.iconPath(app.icon, true) : ""
+    readonly property string squareSource: `file://${Config.iconsDir}/${app.name}.png`
+    readonly property bool hasSquare: square.status === Image.Ready
 
     GlassPanel {
-        id: card
+        id: plate
         anchors.fill: parent
-        radius: Theme.px(20)
+        radius: tile.radius
         backdrop: tile.glassBackdrop
         active: tile.selected
         elevated: tile.selected
@@ -35,45 +44,45 @@ Item {
         scale: tile.selected ? 1.12 : 1
         Behavior on scale { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
 
-        // full-bleed custom card, cropped to the tile, under the glass edge
+        // 1. the full-bleed square icon, cut to the plate's shape
         ClippingRectangle {
             anchors.fill: parent
-            radius: card.radius
+            radius: tile.radius
             color: "transparent"
-            visible: tile.hasCard
+            visible: tile.hasSquare
             Image {
-                id: cardImg
+                id: square
                 anchors.fill: parent
-                source: tile.cardImage !== "" ? "file://" + tile.cardImage : ""
+                source: tile.squareSource
                 fillMode: Image.PreserveAspectCrop
+                sourceSize: Qt.size(tile.size * 2.5, tile.size * 2.5)   // sharp at 4K with the grow
+                smooth: true
                 asynchronous: true
-                sourceSize.width: 832   // 4x the tile's logical width: sharp at 4K + the grow
             }
         }
 
+        // 2. the normal icon on the glass plate
         IconImage {
             anchors.centerIn: parent
-            implicitSize: Theme.px(72)
+            implicitSize: tile.app.iconFill ? tile.size : tile.size * 0.62
             source: tile.iconSource
-            visible: !tile.hasCard && tile.iconSource !== ""
+            visible: !tile.hasSquare && tile.iconSource !== ""
         }
-
-        // Home tile and apps without an icon: a symbol or the first letter
-        Text {
+        Text {   // no icon at all: the first letter
             anchors.centerIn: parent
-            visible: !tile.hasCard && tile.iconSource === ""
+            visible: !tile.hasSquare && tile.iconSource === ""
             text: tile.app.name.charAt(0)
             color: Theme.text
-            font.family: Theme.font
-            font.pixelSize: Theme.px(56)
-            font.weight: Font.DemiBold
+            font { family: Theme.font; pixelSize: tile.size * 0.45; weight: Font.DemiBold }
         }
 
         Rectangle {
             visible: tile.app.running
             width: Theme.px(12); height: width; radius: width / 2
             color: Theme.running
-            anchors { top: parent.top; right: parent.right; margins: Theme.px(14) }
+            border.width: Theme.px(2)
+            border.color: "#80000000"
+            anchors { top: parent.top; right: parent.right; margins: Theme.px(6) }
         }
     }
 }

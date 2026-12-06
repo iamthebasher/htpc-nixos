@@ -7,7 +7,7 @@ with lib;
 # shell execs Hyprland (the same setup as Balthasar, the desktop). The config is
 # fully declarative: files/hyprland/hyprland.lua plus the generated part
 # below, installed as /etc/htpc/hyprland.lua. The TV UI (home screen,
-# ribbon, launcher, settings) is the quickshell config in files/quickshell
+# dock, launcher, settings) is the quickshell config in files/quickshell
 # (shell.enable); without it, fuzzel is on the remote's Home/Search keys.
 
 let
@@ -167,12 +167,11 @@ in
 
     shell = {
       enable = mkEnableOption ''
-        the quickshell TV UI (files/quickshell): home screen with the app
-        ribbon and the time/weather pill, the ribbon over open apps (Home),
-        the launcher (Search) and settings. Started with Hyprland; the
-        remote's Home and Search keys call it. Settings it saves (weather
-        location, wallpaper, app cards) live in quickshell's state directory
-        on the machine, not in Nix
+        the quickshell TV UI (files/quickshell): home screen with the clock
+        and the app dock, the dock over open apps (Home), the launcher
+        (Search) and settings. Started with Hyprland; the remote's Home and
+        Search keys call it. Settings it saves (weather location, wallpaper)
+        live in quickshell's state directory on the machine, not in Nix
       '';
       package = mkOption {
         type = types.package;

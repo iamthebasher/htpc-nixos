@@ -41,7 +41,7 @@ FocusScope {
             }
             Text {
                 anchors.centerIn: parent
-                text: "(pretend app: press H for the ribbon)"
+                text: "(pretend app: press H for the dock)"
                 color: "#e0d4ff"
                 font { family: Theme.font; pixelSize: Theme.px(40) }
             }
@@ -53,10 +53,9 @@ FocusScope {
         anchors.fill: parent
         focus: true
         visible: !ShellState.devAppOpen
-        onSettingsRequested: ShellState.settings()
     }
 
-    RibbonOverlay { anchors.fill: parent; open: ShellState.mode === "switcher"; onCloseRequested: ShellState.back() }
+    Dock          { anchors.fill: parent; items: Apps.switcher; open: ShellState.mode === "switcher"; onCloseRequested: ShellState.back() }
     Launcher      { anchors.fill: parent; open: ShellState.mode === "launcher"; onCloseRequested: ShellState.back() }
     SettingsPanel { anchors.fill: parent; open: ShellState.mode === "settings"; onCloseRequested: ShellState.back() }
 

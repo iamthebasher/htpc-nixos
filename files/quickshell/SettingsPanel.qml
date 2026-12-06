@@ -3,11 +3,13 @@ import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Widgets
 
-// Settings (the gear in the pill). Saved by Prefs on the machine, not in the
-// repo. Up/Down picks, OK changes, Back goes up a page (or closes).
+// Settings, a window in the middle of the screen (the Settings tile on the
+// home dock, or Up on Home in the dock over an app). Saved by Prefs on the
+// machine, not in the repo. Up/Down picks, OK changes, Back goes up a page
+// (or closes).
 //   Weather location  type a city, pick a match (Open-Meteo geocoding)
 //   Temperature       °F / °C
-//   App cards         per ribbon app: an image from Prefs.cardsDir, or the icon
+//   Wallpaper         an image from Prefs.wallpapersDir, and how often it changes
 //   Update apps       update the flatpaks now (they also update on a timer)
 FocusScope {
     id: panelRoot
@@ -16,11 +18,9 @@ FocusScope {
     // what the glass blurs; null on the TV overlay layer (Hyprland blurs there)
     property Item glassBackdrop: Theme.backdrop
 
-    property string page: "main"      // main | city | cards | image
+    property string page: "main"      // main | city | image
     property var matches: []          // city search results
-    property string cardApp: ""       // app whose card is being picked
-    property string pickerFor: "card" // what the image picker sets: "card" | "wallpaper"
-    readonly property string pickerDir: pickerFor === "wallpaper" ? Prefs.wallpapersDir : Prefs.cardsDir
+    readonly property string pickerDir: Prefs.wallpapersDir
 
     visible: opacity > 0
     opacity: open ? 1 : 0
@@ -32,12 +32,10 @@ FocusScope {
         page = p;
         if (p === "main") { mainList.forceActiveFocus(); }
         else if (p === "city") { input.text = ""; matches = []; results.currentIndex = 0; input.forceActiveFocus(); }
-        else if (p === "cards") { cardList.forceActiveFocus(); }
         else if (p === "image") { imageGrid.currentIndex = 0; imageGrid.forceActiveFocus(); }
     }
     function back() {
         if (page === "main") closeRequested();
-        else if (page === "image") go(pickerFor === "wallpaper" ? "main" : "cards");
         else go("main");
     }
 
@@ -53,16 +51,14 @@ FocusScope {
         { key: "unit",    title: "Temperature",      value: Prefs.unit === "celsius" ? "°C" : "°F" },
         { key: "wallpaper", title: "Wallpaper",        value: fileName(Prefs.wallpaper) || "Built-in glow" },
         { key: "rotate",    title: "Change wallpaper", value: rotateLabel(Prefs.wallpaperRotate) },
-        { key: "cards",     title: "App cards",        value: Object.keys(Prefs.cards).length + " custom" },
         { key: "updates",   title: "Update apps",      value: Updates.label }
     ].concat(Prefs.weather ? [{ key: "clear", title: "Remove weather location", value: "" }] : [])
 
     function activateMain(key) {
         if (key === "weather") go("city");
         else if (key === "unit") Prefs.unit = (Prefs.unit === "celsius") ? "fahrenheit" : "celsius";
-        else if (key === "cards") go("cards");
         else if (key === "updates") Updates.start();
-        else if (key === "wallpaper") { pickerFor = "wallpaper"; go("image"); }
+        else if (key === "wallpaper") go("image");
         else if (key === "rotate") {
             const i = rotateSteps.indexOf(Prefs.wallpaperRotate);
             Prefs.wallpaperRotate = rotateSteps[(i + 1) % rotateSteps.length];
@@ -92,7 +88,7 @@ FocusScope {
     }
     function cityLabel(m) { return [m.name, m.admin1, m.country].filter(x => x).join(", "); }
 
-    // --- app cards ---
+    // --- wallpaper picker ---
     function fileName(path) { return path ? path.split("/").pop() : ""; }
     FolderListModel {
         id: images
@@ -101,13 +97,10 @@ FocusScope {
         showDirs: false
         sortField: FolderListModel.Name
     }
-    // first entry of the picker is "use the icon"; the rest are images
+    // first entry of the picker is the built-in backdrop; the rest are images
     function pickImage(index) {
-        const path = index === 0 ? "" : images.get(index - 1, "filePath");
-        if (pickerFor === "wallpaper") { Prefs.wallpaper = path; go("main"); return; }
-        if (index === 0) Prefs.setCard(cardApp, "");
-        else Prefs.setCard(cardApp, images.get(index - 1, "filePath"));
-        go("cards");
+        Prefs.wallpaper = index === 0 ? "" : images.get(index - 1, "filePath");
+        go("main");
     }
 
     Rectangle { anchors.fill: parent; color: "#80000000" }
@@ -115,9 +108,10 @@ FocusScope {
 
     GlassPanel {
         id: panel
-        width: Theme.px(960)
-        height: Theme.px(680)
-        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Theme.px(130) }
+        // PLACEHOLDER size, to tune on the TV
+        width: Theme.px(1280)
+        height: Theme.px(860)
+        anchors.centerIn: parent
         radius: Theme.px(28)
         fill: Theme.glassStrong
         backdrop: panelRoot.glassBackdrop
@@ -131,8 +125,7 @@ FocusScope {
         Text {
             id: heading
             anchors { left: parent.left; top: parent.top; margins: Theme.px(36) }
-            text: ({ main: "Settings", city: "Weather location", cards: "App cards",
-                     image: panelRoot.pickerFor === "wallpaper" ? "Wallpaper" : `Card for ${panelRoot.cardApp}` })[panelRoot.page]
+            text: ({ main: "Settings", city: "Weather location", image: "Wallpaper" })[panelRoot.page]
             color: Theme.text
             font { family: Theme.font; pixelSize: Theme.px(36); weight: Font.DemiBold }
         }
@@ -150,16 +143,7 @@ FocusScope {
                 onBackRequested: panelRoot.back()
             }
 
-            RowList {
-                id: cardList
-                anchors.fill: parent
-                visible: panelRoot.page === "cards"
-                onBackRequested: panelRoot.back()
-                rows: Apps.lineup.map(a => ({ title: a.name, value: panelRoot.fileName(Prefs.cards[a.name]) || "Icon" }))
-                onPicked: index => { panelRoot.cardApp = Apps.lineup[index].name; panelRoot.pickerFor = "card"; panelRoot.go("image"); }
-            }
-
-            // --- image picker: "Use icon" + every image in the cards folder ---
+            // --- wallpaper picker: the built-in backdrop + every image in the folder ---
             Item {
                 anchors.fill: parent
                 visible: panelRoot.page === "image"
@@ -198,7 +182,7 @@ FocusScope {
                             Text {
                                 anchors.centerIn: parent
                                 visible: cell.index === 0
-                                text: panelRoot.pickerFor === "wallpaper" ? "Built-in glow" : "Use icon"
+                                text: "Built-in glow"
                                 color: Theme.text
                                 font { family: Theme.font; pixelSize: Theme.px(24) }
                             }
@@ -225,7 +209,7 @@ FocusScope {
                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Theme.px(12) }
                     wrapMode: Text.WordWrap
                     text: images.count === 0
-                          ? `No images yet. Copy PNG/JPG/WebP files to ${panelRoot.pickerDir}` + (panelRoot.pickerFor === "card" ? " (16:9 looks best, e.g. 1280x720)." : " (3840x2160 for the 4K TV).")
+                          ? `No images yet. Copy PNG/JPG/WebP files to ${panelRoot.pickerDir} (3840x2160 for the 4K TV).`
                           : `Images from ${panelRoot.pickerDir}`
                     color: Theme.dim
                     font { family: Theme.font; pixelSize: Theme.px(20) }

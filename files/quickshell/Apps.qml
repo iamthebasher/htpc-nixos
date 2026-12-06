@@ -3,23 +3,27 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
-// Turns Config.apps into ribbon items (icon, desktop entry, running window)
+// Turns Config.apps into dock items (icon, desktop entry, running window)
 // and does the launching/focusing. Hyprland 0.57 runs a Lua config, so
 // dispatches are Lua expressions (hyprctl turns "X" into hl.dispatch(X)).
 Singleton {
     id: root
 
-    // Ribbon items for the home screen: the configured lineup.
+    // The configured lineup, as dock items.
     readonly property var lineup: {
         DesktopEntries.applications.values;  // re-evaluate when entries change
         Hyprland.toplevels.values;           // ... and when windows open/close
         return Config.apps.map(a => item(a));
     }
 
-    // Items for the overlay over a running app: Home first, then everything
-    // that's open (lineup apps and anything else), then the rest of the lineup.
+    // The dock on the home screen: Settings first, then the lineup.
+    readonly property var homeDock: [{ kind: "settings", name: "Settings", icon: "preferences-system", running: false }].concat(lineup)
+
+    // The dock over a running app: Home first (Up on it shows Settings), then
+    // everything that's open (lineup apps and anything else), then the rest
+    // of the lineup.
     readonly property var switcher: {
-        const items = [{ kind: "home", name: "Home", icon: "", running: false }];
+        const items = [{ kind: "home", name: "Home", icon: "go-home", running: false }];
         const lineupItems = lineup;
         for (const it of lineupItems) if (it.running) items.push(it);
         for (const t of Hyprland.toplevels.values) {
@@ -37,7 +41,7 @@ Singleton {
         const entry = DesktopEntries.byId(a.desktop);
         const window = findWindow(a.match);
         return { kind: "app", name: a.name, icon: entry ? entry.icon : "", entry: entry,
-                 command: a.command, quit: a.quit || [], running: window !== null, window: window, installed: entry !== null || a.command.length > 0 };
+                 command: a.command, launch: a.launch || [], iconFill: a.iconFill === true, quit: a.quit || [], running: window !== null, window: window, installed: entry !== null || a.command.length > 0 };
     }
 
     function windowClass(t) {
@@ -58,8 +62,11 @@ Singleton {
     // Focus it if it's running, otherwise start it.
     function activate(it) {
         if (it.kind === "home") { goHome(); return; }
+        if (it.kind === "settings") { ShellState.settings(); return; }
         if (it.window) {
             dispatch(`hl.dsp.focus({ window = "address:0x${it.window.address}" })`);
+        } else if (it.launch && it.launch.length > 0) {
+            Quickshell.execDetached(it.launch);
         } else if (it.entry) {
             it.entry.execute();
         } else if (it.command && it.command.length > 0) {

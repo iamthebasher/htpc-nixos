@@ -70,6 +70,7 @@
       jellyfin = {
         server.enable = true;
         client.enable = true;
+        desktop.enable = true; # the couch client, on the dock in TV mode
       };
 
       dvd = {

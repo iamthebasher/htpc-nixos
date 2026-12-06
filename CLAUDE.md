@@ -161,6 +161,24 @@ nix-flatpak's own update options stay off. RowList's model is now the row
 count, so a changed value no longer jumps the selection to the top. Hydra
 Launcher (nixpkgs `hydralauncher`) is being tried on Balthasar first.
 
+2026-12-06, the TV UI was redone (tested on the TV, sizes are placeholders):
+the ribbon, the Pill and App cards are gone. The home screen is a large
+centred clock (date and weather with emojis on one line under it) and the
+Dock (Dock.qml): a floating glass bar of rounded-square icons, Settings
+first, then a divider, then the apps. Over an app, Home shows the same Dock
+with Home first; Up on Home pops a Settings button, as Up on a running app
+pops Close. Settings is a bigger centred window. Icons are full-bleed
+Android icons from ~/Pictures/htpc-icons/<App name>.png on the box (the
+apps' Play Store icons, kept off the repo); apps without one get their
+normal icon on a glass plate (Config `iconFill` for Fred TV). Jellyfin
+Desktop (nixpkgs jellyfin-desktop, the renamed Jellyfin Media Player) is
+installed and the dock starts it with `--fullscreen --tv` (Config `launch`).
+It uses its own mpv, not mpv-htpc. Gotchas found: the dock's ListView model
+must be a count, not the app array, or the selection resets every 3 s;
+ColorQuantizer cannot read image://icon URLs; a `pkill -f` pattern over SSH
+matches the SSH command itself (use `pgrep` first, then kill the pid).
+WhiteSur icons and colour-filled plates were tried and dropped.
+
 Claude may run `nix` commands on the HTPC itself, over SSH (agreed
 2026-12-03). sudo needs no password there. On Balthasar, Asher still runs
 all `nix` commands himself.

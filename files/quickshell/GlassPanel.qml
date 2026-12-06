@@ -9,12 +9,17 @@ Item {
     id: g
     property real radius: Theme.px(18)
     property bool active: false
-    property bool elevated: false   // heavier, darker shadow (pill, selected tile, dialogs)
+    property bool elevated: false   // heavier, darker shadow (dock bar, selected tile, dialogs)
     property color fill: Theme.glass
     property Item backdrop: Theme.backdrop
     // Bind to anything that moves the panel without changing its own x/y
     // (list scrolling, a parent's scale), so the blurred patch follows.
     property var track: 0
+    // shadow strength; elevated panels default heavier. Override for one
+    // panel, e.g. the dock bar.
+    property color shadowColor: elevated ? Theme.shadowHeavy : Theme.shadowSubtle
+    property real shadowSize: elevated ? Theme.px(40) : Theme.px(24)      // blur reach
+    property real shadowOffset: elevated ? Theme.px(8) : Theme.px(4)     // how far below
     default property alias content: inner.data
 
     readonly property real pad: Theme.px(40)   // extra blur source so edges don't darken
@@ -31,7 +36,8 @@ Item {
     // darken the glass from underneath.
     // The shadow is drawn into its own padded layer, then the panel's shape
     // is cut out of that layer with a mask of exactly the same size.
-    readonly property real shadowPad: Theme.px(64)
+    // room around the panel for the shadow, so a big one is not cut off
+    readonly property real shadowPad: Math.max(Theme.px(64), shadowSize * 1.6 + shadowOffset)
     Rectangle {
         id: shadowShape
         anchors.fill: parent
@@ -56,10 +62,10 @@ Item {
             width: g.width; height: g.height
             source: shadowShape
             shadowEnabled: true
-            shadowColor: g.elevated ? Theme.shadowHeavy : Theme.shadowSubtle
+            shadowColor: g.shadowColor
             shadowBlur: 1.0
-            blurMax: g.elevated ? Theme.px(40) : Theme.px(24)
-            shadowVerticalOffset: g.elevated ? Theme.px(8) : Theme.px(4)
+            blurMax: g.shadowSize
+            shadowVerticalOffset: g.shadowOffset
             shadowHorizontalOffset: 0
             autoPaddingEnabled: true
             Behavior on shadowColor { ColorAnimation { duration: Theme.anim } }
