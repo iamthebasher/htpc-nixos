@@ -38,11 +38,11 @@ Item {
         backdrop: tile.glassBackdrop
         active: tile.selected
         elevated: tile.selected
-        fill: tile.selected ? Theme.glassStrong : Theme.glass
+        fill: Theme.glass   // focus changes the edge and shadow only, never the fill
         track: [tile.track, scale, tile.x]
         opacity: tile.app.installed === false ? 0.5 : 1
         scale: tile.selected ? 1.12 : 1
-        Behavior on scale { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.anim; easing.type: Theme.easing; easing.overshoot: Theme.overshoot } }
 
         // 1. the full-bleed square icon, cut to the plate's shape
         ClippingRectangle {
@@ -62,11 +62,19 @@ Item {
         }
 
         // 2. the normal icon on the glass plate
+        // Settings and Home are interface icons: white, as Phosphor's are
+        readonly property bool symbolic: tile.app.kind === "settings" || tile.app.kind === "home"
         IconImage {
             anchors.centerIn: parent
             implicitSize: tile.app.iconFill ? tile.size : tile.size * 0.62
             source: tile.iconSource
-            visible: !tile.hasSquare && tile.iconSource !== ""
+            visible: !plate.symbolic && !tile.hasSquare && tile.iconSource !== ""
+        }
+        SymbolIcon {
+            anchors.centerIn: parent
+            size: tile.size * 0.5
+            icon: tile.app.icon || ""
+            visible: plate.symbolic && !tile.hasSquare
         }
         Text {   // no icon at all: the first letter
             anchors.centerIn: parent

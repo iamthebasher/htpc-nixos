@@ -309,6 +309,8 @@ in
     (mkIf cfg.shell.enable {
       # the UI's QML files; quickshell reloads them when they change
       environment.etc."htpc/quickshell".source = ../../files/quickshell;
+      # Libertinus Serif: the body font of the Phosphor style the UI uses
+      fonts.packages = [ pkgs.libertinus ];
     })
 
     (mkIf (cfg.autologin.user != null) {

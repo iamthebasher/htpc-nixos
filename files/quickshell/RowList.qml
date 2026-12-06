@@ -14,7 +14,7 @@ ListView {
     clip: true
     spacing: Theme.px(8)
     highlightMoveDuration: Theme.anim
-    highlight: Rectangle { radius: Theme.px(18); color: Theme.glassHover; border.width: Theme.px(2); border.color: Theme.accent }
+    highlight: Rectangle { radius: Theme.px(18); color: Theme.glassLit; border.width: Theme.ringWidth; border.color: Theme.ring }
 
     delegate: Item {
         id: row
@@ -26,13 +26,13 @@ ListView {
             anchors { left: parent.left; leftMargin: Theme.px(24); verticalCenter: parent.verticalCenter }
             text: row.modelData.title
             color: Theme.text
-            font { family: Theme.font; pixelSize: Theme.px(28) }
+            font { family: Theme.font; pixelSize: Theme.fpx(28) }
         }
         Text {
             anchors { right: parent.right; rightMargin: Theme.px(24); verticalCenter: parent.verticalCenter }
             text: row.modelData.value
             color: Theme.dim
-            font { family: Theme.font; pixelSize: Theme.px(24) }
+            font { family: Theme.font; pixelSize: Theme.fpx(24) }
         }
         MouseArea { anchors.fill: parent; onClicked: { rl.currentIndex = row.index; rl.picked(row.index); } }
     }

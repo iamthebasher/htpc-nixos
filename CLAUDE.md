@@ -178,6 +178,14 @@ must be a count, not the app array, or the selection resets every 3 s;
 ColorQuantizer cannot read image://icon URLs; a `pkill -f` pattern over SSH
 matches the SSH command itself (use `pgrep` first, then kill the pid).
 WhiteSur icons and colour-filled plates were tried and dropped.
+Later that day the shell got the Phosphor style (Asher's desktop theme, spec in
+the vault: projects/desktop-theme). Theme.qml holds its tokens. No accent on
+the HTPC (controls and focus are white), Libertinus Serif (installed by the
+shell module, sizes +10% via Theme.fpx), the clock in title white with the
+date line fitted to its width, Ink-well text boxes, red icon instead of red
+fill for Close. SymbolIcon.qml recolours Strata's teal interface icons
+white. Quickshell keeps settings per config path, so a test copy run from
+another folder starts without the weather and wallpaper.
 
 Claude may run `nix` commands on the HTPC itself, over SSH (agreed
 2026-12-03). sudo needs no password there. On Balthasar, Asher still runs

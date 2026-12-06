@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Widgets
@@ -112,22 +113,22 @@ FocusScope {
         width: Theme.px(1280)
         height: Theme.px(860)
         anchors.centerIn: parent
-        radius: Theme.px(28)
-        fill: Theme.glassStrong
+        radius: Theme.windowRadius
+        fill: Theme.glass
         backdrop: panelRoot.glassBackdrop
         active: true
         elevated: true
         scale: panelRoot.open ? 1 : 0.96
         track: scale
-        Behavior on scale { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.anim; easing.type: Theme.easing; easing.overshoot: Theme.overshoot } }
         MouseArea { anchors.fill: parent }   // clicks inside don't close it
 
         Text {
             id: heading
-            anchors { left: parent.left; top: parent.top; margins: Theme.px(36) }
+            anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Theme.px(36) }
             text: ({ main: "Settings", city: "Weather location", image: "Wallpaper" })[panelRoot.page]
-            color: Theme.text
-            font { family: Theme.font; pixelSize: Theme.px(36); weight: Font.DemiBold }
+            color: Theme.title
+            font { family: Theme.font; pixelSize: Theme.fpx(36); weight: Font.DemiBold }
         }
 
         Item {
@@ -168,9 +169,9 @@ FocusScope {
                             anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.px(10) }
                             height: width * 124 / 208
                             radius: Theme.px(14)
-                            color: "#40000000"
-                            border.width: cell.GridView.isCurrentItem ? Theme.px(3) : Theme.px(1)
-                            border.color: cell.GridView.isCurrentItem ? Theme.accent : "#40ffffff"
+                            color: Theme.inkWell
+                            border.width: cell.GridView.isCurrentItem ? Theme.ringWidth : 0
+                            border.color: Theme.ring
                             Image {
                                 anchors.fill: parent
                                 visible: cell.index > 0
@@ -184,7 +185,7 @@ FocusScope {
                                 visible: cell.index === 0
                                 text: "Built-in glow"
                                 color: Theme.text
-                                font { family: Theme.font; pixelSize: Theme.px(24) }
+                                font { family: Theme.font; pixelSize: Theme.fpx(24) }
                             }
                         }
                         Text {
@@ -194,7 +195,7 @@ FocusScope {
                             elide: Text.ElideMiddle
                             text: cell.index > 0 ? panelRoot.fileName(cell.path) : ""
                             color: Theme.dim
-                            font { family: Theme.font; pixelSize: Theme.px(18) }
+                            font { family: Theme.font; pixelSize: Theme.fpx(18) }
                         }
                         MouseArea { anchors.fill: parent; onClicked: panelRoot.pickImage(cell.index) }
                     }
@@ -212,7 +213,7 @@ FocusScope {
                           ? `No images yet. Copy PNG/JPG/WebP files to ${panelRoot.pickerDir} (3840x2160 for the 4K TV).`
                           : `Images from ${panelRoot.pickerDir}`
                     color: Theme.dim
-                    font { family: Theme.font; pixelSize: Theme.px(20) }
+                    font { family: Theme.font; pixelSize: Theme.fpx(20) }
                 }
             }
 
@@ -225,15 +226,23 @@ FocusScope {
                     id: field
                     anchors { left: parent.left; right: parent.right; top: parent.top }
                     height: Theme.px(72)
-                    radius: height / 2
-                    color: "#40000000"
-                    border.width: Theme.px(2)
-                    border.color: Theme.accent
+                    radius: Theme.px(16)   // the same shape as the selected result below
+                    // Phosphor text box: an Ink well with no border. With text in it, it
+                    // lifts with the hover shadow; empty, it lies flat.
+                    color: Theme.inkWell
+                    layer.enabled: input.text !== ""
+                    layer.effect: MultiEffect {
+                        shadowEnabled: true
+                        shadowColor: Theme.liftShadow
+                        shadowBlur: 0.5
+                        blurMax: Theme.px(12)
+                        shadowVerticalOffset: Theme.px(3)
+                    }
                     TextInput {
                         id: input
                         anchors { left: parent.left; right: parent.right; margins: Theme.px(28); verticalCenter: parent.verticalCenter }
                         color: Theme.text
-                        font { family: Theme.font; pixelSize: Theme.px(30) }
+                        font { family: Theme.font; pixelSize: Theme.fpx(30) }
                         onTextChanged: debounce.restart()
                         Keys.onDownPressed: results.incrementCurrentIndex()
                         Keys.onUpPressed: results.decrementCurrentIndex()
@@ -259,7 +268,7 @@ FocusScope {
                     model: panelRoot.matches
                     spacing: Theme.px(4)
                     highlightMoveDuration: Theme.anim
-                    highlight: Rectangle { radius: Theme.px(16); color: Theme.glassHover; border.width: Theme.px(2); border.color: Theme.accent }
+                    highlight: Rectangle { radius: Theme.px(16); color: Theme.glassLit; border.width: Theme.ringWidth; border.color: Theme.ring }
                     delegate: Item {
                         required property var modelData
                         width: ListView.view.width
@@ -269,7 +278,7 @@ FocusScope {
                             text: panelRoot.cityLabel(modelData)
                             elide: Text.ElideRight
                             color: Theme.text
-                            font { family: Theme.font; pixelSize: Theme.px(26) }
+                            font { family: Theme.font; pixelSize: Theme.fpx(26) }
                         }
                         MouseArea { anchors.fill: parent; onClicked: panelRoot.pickCity(modelData) }
                     }
@@ -278,7 +287,7 @@ FocusScope {
                         visible: results.count === 0 && input.text.trim().length >= 2
                         text: "No matches yet"
                         color: Theme.dim
-                        font { family: Theme.font; pixelSize: Theme.px(24) }
+                        font { family: Theme.font; pixelSize: Theme.fpx(24) }
                     }
                 }
             }

@@ -48,20 +48,27 @@ Column {
     }
 
     Text {
+        id: time
         anchors.horizontalCenter: parent.horizontalCenter
         text: Qt.formatDateTime(clock.date, "h:mm")
-        color: Theme.text
-        font { family: Theme.font; pixelSize: Theme.px(240); weight: Font.Bold }
+        color: Theme.title
+        font { family: Theme.font; pixelSize: Theme.fpx(280); weight: Font.Bold }
         style: Text.Raised
         styleColor: "#80000000"
     }
-    // date and weather on one line
+    // Date and weather on one line, exactly as wide as the time: the font
+    // shrinks until the line fits, so the date starts where the time starts
+    // and the weather ends where it ends.
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
+        width: time.contentWidth
+        horizontalAlignment: Text.AlignHCenter
+        fontSizeMode: Text.HorizontalFit
+        minimumPixelSize: Theme.px(16)
         text: "📅 " + Qt.formatDateTime(clock.date, "dddd, MMMM d")
               + (clockRoot.weather !== "" ? "      " + clockRoot.weather : "")
         color: Theme.text
-        font { family: Theme.font; pixelSize: Theme.px(66); weight: Font.Bold }
+        font { family: Theme.font; pixelSize: Theme.fpx(120); weight: Font.Bold }
         style: Text.Raised
         styleColor: "#80000000"
     }

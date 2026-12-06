@@ -94,7 +94,7 @@ FocusScope {
         divideFirst: true
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         anchors.bottomMargin: dock.open ? Theme.px(40) : -Theme.px(240)
-        Behavior on anchors.bottomMargin { NumberAnimation { duration: Theme.anim * 1.5; easing.type: Easing.OutCubic } }
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: Theme.anim * 1.5; easing.type: Theme.easing; easing.overshoot: Theme.overshoot } }
         model: dock.items
         glassBackdrop: dock.glassBackdrop
         onActivated: app => {
@@ -121,7 +121,7 @@ FocusScope {
         // a faint hint while the dock has focus, full when focused
         opacity: !shown ? 0 : (activeFocus ? 1 : 0.55)
         Behavior on opacity { NumberAnimation { duration: Theme.anim } }
-        Behavior on x { NumberAnimation { duration: Theme.anim * 2; easing.type: Easing.OutCubic } }
+        Behavior on x { NumberAnimation { duration: Theme.anim * 2; easing.type: Theme.easing; easing.overshoot: Theme.overshoot } }
         onShownChanged: if (!shown && activeFocus) ribbon.forceActiveFocus()
 
         GlassPanel {
@@ -130,9 +130,9 @@ FocusScope {
             backdrop: dock.glassBackdrop
             active: actionButton.activeFocus
             elevated: actionButton.activeFocus
-            fill: actionButton.activeFocus && actionButton.danger
-                ? Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, 0.55)
-                : (actionButton.activeFocus ? Theme.glassStrong : Theme.glass)
+            // focused: lit, like a hovered button. Danger shows in the icon
+            // only, never as a red fill.
+            fill: actionButton.activeFocus ? Theme.glassLit : Theme.glassPill
         }
         Row {
             id: label
@@ -143,19 +143,20 @@ FocusScope {
                 visible: !actionButton.activeFocus
                 text: "▲"
                 color: Theme.dim
-                font { family: Theme.font; pixelSize: Theme.px(16) }
+                font { family: Theme.font; pixelSize: Theme.fpx(16) }
             }
-            IconImage {
+            SymbolIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: actionButton.activeFocus && actionButton.shown
-                implicitSize: Theme.px(22)
-                source: actionButton.shown ? Quickshell.iconPath(dock.action.icon, true) : ""
+                size: Theme.px(22)
+                icon: actionButton.shown ? dock.action.icon : ""
+                color: actionButton.danger ? Theme.danger : Theme.title
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: actionButton.shown ? dock.action.label : ""
                 color: Theme.text
-                font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Medium }
+                font { family: Theme.font; pixelSize: Theme.fpx(22); weight: Font.Medium }
             }
         }
 

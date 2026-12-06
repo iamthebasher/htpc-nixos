@@ -43,7 +43,7 @@ FocusScope {
                 anchors.centerIn: parent
                 text: "(pretend app: press H for the dock)"
                 color: "#e0d4ff"
-                font { family: Theme.font; pixelSize: Theme.px(40) }
+                font { family: Theme.font; pixelSize: Theme.fpx(40) }
             }
         }
     }

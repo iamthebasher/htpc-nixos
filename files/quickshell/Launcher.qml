@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 
@@ -51,37 +52,47 @@ FocusScope {
         width: Theme.px(860)
         height: Theme.px(700)
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Theme.px(150) }
-        radius: Theme.px(28)
-        fill: Theme.glassStrong
+        radius: Theme.windowRadius
+        fill: Theme.glass
         backdrop: launcher.glassBackdrop
         active: true
         elevated: true
         scale: launcher.open ? 1 : 0.96
         track: scale
-        Behavior on scale { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.anim; easing.type: Theme.easing; easing.overshoot: Theme.overshoot } }
         MouseArea { anchors.fill: parent }   // clicks inside don't close it
 
         Rectangle {
             id: field
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.px(28) }
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.px(20) }   // as wide as the results
             height: Theme.px(72)
-            radius: height / 2
-            color: "#40000000"
-            border.width: Theme.px(2)
-            border.color: input.activeFocus ? Theme.accent : "transparent"
+            radius: Theme.px(16)   // the same shape as the selected result below
+            // Phosphor text box: an Ink well with no border. With text in it, it
+            // lifts with the hover shadow; empty, it lies flat.
+            color: Theme.inkWell
+            layer.enabled: input.text !== ""
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: Theme.liftShadow
+                shadowBlur: 0.5
+                blurMax: Theme.px(12)
+                shadowVerticalOffset: Theme.px(3)
+            }
 
-            IconImage {
+            SymbolIcon {
                 id: glass
                 anchors { left: parent.left; leftMargin: Theme.px(28); verticalCenter: parent.verticalCenter }
-                implicitSize: Theme.px(32)
-                source: Quickshell.iconPath("system-search")
+                size: Theme.px(32)
+                icon: "system-search"
+                color: Theme.dim
             }
             TextInput {
                 id: input
                 anchors { left: glass.right; leftMargin: Theme.px(16); right: parent.right; rightMargin: Theme.px(28); verticalCenter: parent.verticalCenter }
                 color: Theme.text
-                font { family: Theme.font; pixelSize: Theme.px(30) }
-                selectionColor: Theme.accent
+                font { family: Theme.font; pixelSize: Theme.fpx(30) }
+                selectionColor: Theme.title
+                selectedTextColor: Theme.inkWell
                 onTextChanged: list.currentIndex = 0
                 Keys.onDownPressed: list.incrementCurrentIndex()
                 Keys.onUpPressed: list.decrementCurrentIndex()
@@ -107,7 +118,7 @@ FocusScope {
             model: launcher.results
             spacing: Theme.px(4)
             highlightMoveDuration: Theme.anim
-            highlight: Rectangle { radius: Theme.px(16); color: Theme.glassHover; border.width: Theme.px(2); border.color: Theme.accent }
+            highlight: Rectangle { radius: Theme.px(16); color: Theme.glassLit; border.width: Theme.ringWidth; border.color: Theme.ring }
 
             delegate: Item {
                 id: row
@@ -129,7 +140,7 @@ FocusScope {
                         color: Theme.text
                         elide: Text.ElideRight
                         width: parent.width
-                        font { family: Theme.font; pixelSize: Theme.px(26) }
+                        font { family: Theme.font; pixelSize: Theme.fpx(26) }
                     }
                     Text {
                         visible: text !== ""
@@ -137,7 +148,7 @@ FocusScope {
                         color: Theme.dim
                         elide: Text.ElideRight
                         width: parent.width
-                        font { family: Theme.font; pixelSize: Theme.px(18) }
+                        font { family: Theme.font; pixelSize: Theme.fpx(18) }
                     }
                 }
                 MouseArea { anchors.fill: parent; onClicked: launcher.launch(row.modelData) }
@@ -148,7 +159,7 @@ FocusScope {
                 visible: list.count === 0
                 text: "No apps match"
                 color: Theme.dim
-                font { family: Theme.font; pixelSize: Theme.px(24) }
+                font { family: Theme.font; pixelSize: Theme.fpx(24) }
             }
         }
     }
