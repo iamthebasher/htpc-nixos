@@ -16,8 +16,15 @@
     # (modules/home/stremio-enhanced.nix): mpv handoff with auto-back, and
     # the remote's Back/Search/List/Home
     imports = [ ../modules/home/stremio-enhanced.nix ];
-    programs.stremio-enhanced.plugins = [ "MpvHandoffShell" "RemoteKeys" "RemoteFocus" "Phosphor" ];
+    programs.stremio-enhanced.plugins = [ "MpvHandoffShell" "RemoteKeys" "RemoteFocus" "Phosphor" "Accounts" ];
     programs.stremio-enhanced.theme = "Phosphor";
+    # Names in the account menu. The key is the SHA-256 of the account's
+    # email in lower case, so the email is not in the repo. "*" names every
+    # other account.
+    programs.stremio-enhanced.accountNames = {
+      "3c64f08a94b45b1bf17c6e959169afc5c631b4636f6fa253324489c2ee7110be" = "Asher";
+      "*" = "Anna";
+    };
 
     programs.home-manager.enable = true;
   };

@@ -147,7 +147,9 @@
     };
     const row = (name, items, wide) => items.length ? h("section", {}, h("h2", {}, name), h("div", { class: "phx-row" }, items.map((i) => card(i, wide)))) : null;
     root = h("div", { id: "phx-home" }, bg, h("div", { class: "phx-shade" }), info,
-      h("div", { class: "phx-rows" }, row("Continue watching", watching, true), row("Library", library, false)));
+      // One row only (2026-12-06): the Library row is gone. The library
+      // still gives the art when nothing is being watched.
+      h("div", { class: "phx-rows" }, row("Continue watching", watching, true)));
     page.prepend(root);
     feature(watching[0] || library[0], bg, info, watching.length > 0);
     if (hadFocus) { const again = [...root.querySelectorAll("a")].find((a) => a.getAttribute("href") === hadFocus); if (again) again.focus({ preventScroll: true }); }
@@ -324,10 +326,11 @@
   // moving to the next item. Home and the title pages are plain rows, so move
   // here: Left and Right in the row, Up and Down between rows.
   const list = (root, sel) => (root ? [...root.querySelectorAll(sel)].filter((e) => shown(e) && getComputedStyle(e).visibility !== "hidden") : []);
-  // The search button and the tabs, from left to right.
+  // The search button, the tabs and the account button (Accounts plugin),
+  // from left to right.
   function navRow() {
     const bar = find('[class*="main-nav-bars-container"]');
-    return [...list(bar, 'div[class*="search-input"]').slice(0, 1), ...list(bar, '[class*="vertical-nav-bar"] > a')];
+    return [...list(bar, 'div[class*="search-input"]').slice(0, 1), ...list(bar, '[class*="vertical-nav-bar"] > a'), ...list(bar, ".phx-acct")];
   }
   function rows() {
     const title = find(".phx-title"), home = find("#phx-home");
@@ -338,7 +341,26 @@
     if (home) {
       return [navRow(), ...[...home.querySelectorAll(".phx-row")].map((r) => list(r, ".phx-card"))].filter((r) => r.length);
     }
+    if (isGrid()) {
+      const grid = gridRows();
+      return grid.length ? grid : null;
+    }
     return null;
+  }
+  // Library and Discover are a grid of titles. Stremio's own Up only scrolls
+  // there, so the grid is ours too. Items with a top within 20 px of each
+  // other are one row.
+  const isGrid = () => /^#\/(library|discover)/.test(location.hash);
+  function gridRows() {
+    const items = list(document, '[class*="meta-item-container"][tabindex], a[class*="meta-item"][tabindex]');
+    const top = (e) => e.getBoundingClientRect().top;
+    items.sort((a, b) => top(a) - top(b) || middle(a) - middle(b));
+    const out = [];
+    for (const e of items) {
+      const last = out[out.length - 1];
+      if (last && Math.abs(top(last[0]) - top(e)) < 20) last.push(e); else out.push([e]);
+    }
+    return out;
   }
   const middle = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; };
   // Where to land in a row: the open tab, or else the item nearest to x.
@@ -350,17 +372,23 @@
     if (!step || e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
     if (document.querySelector('[class*="modal-container"], [role="dialog"]')) return;
     let all = rows();
+    // In the grid, keys pressed outside it (filters, nav bar) stay with Stremio.
+    const grid = isGrid() && !find(".phx-title");
+    if (grid && !all.some((row) => row.includes(document.activeElement))) all = null;
     // On the other pages, Stremio moves the focus. Only Left and Right in the
     // nav bar are ours, so that they reach the search button.
     if (!all && step[1]) { const nav = navRow(); if (nav.includes(document.activeElement)) all = [nav]; }
     if (!all || !all.length) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
     const el = document.activeElement, r = all.findIndex((row) => row.includes(el));
     let to;
     if (r < 0) to = start(all);
     else if (step[1]) to = all[r][all[r].indexOf(el) + step[1]];
     else if (all[r + step[0]]) to = land(all[r + step[0]], middle(el));
+    // A key that leaves the grid (Up from the top row to the filters) stays
+    // with Stremio.
+    if (!to && grid) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
     if (!to) return;
     to.focus({ preventScroll: true });
     // RemoteFocus also does this. Do it here too, so that the plugin works alone.
@@ -369,6 +397,19 @@
   // The first item to focus: Play on a film, else the first card.
   function start(all) {
     return find(".phx-start") && !find(".phx-pick") ? find(".phx-start") : find("#phx-home") && !find(".phx-title") ? find(".phx-card") : all[all.length - 1][0];
+  }
+
+  // --- the search button on the Addons page ---
+  // Stremio leaves the nav bar's search out on the Addons page, because that
+  // page has its own search box (for addons). Add a button in the same place,
+  // with the same class stems, so the theme draws it the same. It opens the
+  // Search page, like the real one.
+  function addSearch() {
+    for (const bar of document.querySelectorAll('[class*="main-nav-bars-container"] > [class*="horizontal-nav-bar"]')) {
+      if (bar.querySelector(':scope > [class*="search-bar-container"]')) continue;
+      const go = () => { location.hash = "#/search"; };
+      bar.append(h("div", { class: "search-bar-container phx-search" }, button("search-input", "Search", go)));
+    }
   }
 
   // --- redraw when Stremio changes the page ---
@@ -380,7 +421,7 @@
     busy = false;
     if (again) { again = false; soon(); }
   }
-  function soon() { if (!timer) timer = setTimeout(() => { timer = null; draw(); }, 60); }
+  function soon() { if (!timer) timer = setTimeout(() => { timer = null; addSearch(); draw(); }, 60); }
   new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
   window.addEventListener("hashchange", soon);
   soon();

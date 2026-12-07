@@ -46,14 +46,16 @@ body { background: #000 !important; color: var(--phx-text); }
 
 /* ---- nav bar: icons only, top centre ---- */
 [class*="main-nav-bars-container"] > [class*="vertical-nav-bar"] {
-  position: fixed !important; z-index: 20; top: calc(28 * var(--u)); left: calc(800 * var(--u));
+  position: fixed !important; z-index: 20; top: calc(28 * var(--u)); left: calc(831 * var(--u));
   width: auto !important; height: calc(64 * var(--u)) !important; padding: calc(6 * var(--u)) !important;
   display: flex !important; flex-direction: row !important; gap: calc(2 * var(--u)) !important;
   background: none !important; overflow: visible !important;
 }
-/* the glass behind the five page tabs */
+/* No Calendar tab. */
+[class*="vertical-nav-bar"] > a[href^="#/calendar"] { display: none !important; }
+/* the glass behind the four page tabs */
 [class*="vertical-nav-bar-container"]::before {
-  content: ""; position: absolute; z-index: -1; left: 0; top: 0; width: calc(320 * var(--u)); height: 100%;
+  content: ""; position: absolute; z-index: -1; left: 0; top: 0; width: calc(258 * var(--u)); height: 100%;
   border-radius: calc(12 * var(--u)); background: var(--phx-glass); backdrop-filter: blur(24px);
 }
 [class*="vertical-nav-bar"] > a[class*="nav-tab-button"] {
@@ -85,7 +87,7 @@ body { background: #000 !important; color: var(--phx-text); }
 [class*="main-nav-bars-container"] > [class*="horizontal-nav-bar"] > [class*="logo-container"],
 [class*="main-nav-bars-container"] > [class*="horizontal-nav-bar"] > [class*="buttons-container"] { display: none !important; }
 [class*="horizontal-nav-bar"] > [class*="search-bar-container"] {
-  position: fixed !important; top: calc(28 * var(--u)); left: calc(712 * var(--u)); margin: 0 !important;
+  position: fixed !important; top: calc(28 * var(--u)); left: calc(743 * var(--u)); margin: 0 !important;
   width: calc(72 * var(--u)) !important; height: calc(64 * var(--u)) !important; min-width: 0 !important; max-width: none !important;
   display: flex; align-items: center; justify-content: center; border: 0 !important;
   border-radius: calc(12 * var(--u)) !important; background: var(--phx-glass) !important; backdrop-filter: blur(24px);
@@ -108,7 +110,7 @@ body { background: #000 !important; color: var(--phx-text); }
 .phx-row { display: flex; gap: calc(20 * var(--u)); overflow-x: auto; scrollbar-width: none; padding: 0 calc(80 * var(--u)); }
 .phx-row::-webkit-scrollbar { display: none; }
 .phx-card { flex: none; position: relative; border-radius: calc(8 * var(--u)); background: #141416 center / cover no-repeat; box-shadow: 0 4px 14px #0006; }
-.phx-wide { width: calc(400 * var(--u)); height: calc(225 * var(--u)); }
+.phx-wide { width: calc(480 * var(--u)); height: calc(270 * var(--u)); }
 .phx-wide::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(0deg,#000b,#0000 60%); }
 .phx-wide .phx-logo { position: absolute; left: calc(16 * var(--u)); bottom: calc(30 * var(--u)); height: calc(68 * var(--u)); max-width: 55%; object-fit: contain; object-position: left bottom; }
 .phx-wide .phx-name { position: absolute; left: calc(16 * var(--u)); right: calc(16 * var(--u)); bottom: calc(30 * var(--u)); color: #fff; font-size: calc(30 * var(--u)); line-height: 1.1; }

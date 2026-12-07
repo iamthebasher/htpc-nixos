@@ -15,6 +15,10 @@
 # - Phosphor: home, title pages and the stream picker in the Phosphor layout.
 #   It needs the Phosphor theme (theme = "Phosphor"). Turn dx.bi off with it,
 #   because both draw the same pages.
+# - Accounts: an account button in the top right corner. Switches between
+#   saved Stremio accounts with no email or password. Each account is
+#   logged in once the normal way, then its login key is kept in Stremio's
+#   local storage.
 # - MpvHandoff: the older handoff plugin, for the Electron build.
 { config, lib, pkgs, ... }:
 
@@ -24,10 +28,22 @@ let
 in
 {
   options.programs.stremio-enhanced.plugins = lib.mkOption {
-    type = lib.types.listOf (lib.types.enum [ "MpvHandoffShell" "RemoteKeys" "RemoteFocus" "Phosphor" "MpvHandoff" ]);
+    type = lib.types.listOf (lib.types.enum [ "MpvHandoffShell" "RemoteKeys" "RemoteFocus" "Phosphor" "Accounts" "MpvHandoff" ]);
     default = [ ];
     example = [ "MpvHandoffShell" "RemoteKeys" ];
     description = "Plugins from this repo to install into ~/.config/stremio-enhanced/plugins and enable.";
+  };
+
+  options.programs.stremio-enhanced.accountNames = lib.mkOption {
+    type = lib.types.attrsOf lib.types.str;
+    default = { };
+    example = { "<sha256 of the email in lower case>" = "Asher"; "*" = "Guest"; };
+    description = ''
+      Names for the Accounts plugin's menu. Each key is the SHA-256 of an
+      account's email in lower case (printf %s email | sha256sum), so no
+      email is stored in plain text. The key "*" names every other account.
+      An account with no name shows its email.
+    '';
   };
 
   options.programs.stremio-enhanced.theme = lib.mkOption {
@@ -38,9 +54,14 @@ in
 
   config = lib.mkIf (cfg.plugins != [ ]) {
     xdg.configFile = lib.listToAttrs (map
-      (name: lib.nameValuePair "stremio-enhanced/plugins/${file name}" {
-        source = ../../files/stremio-enhanced/${file name};
-      })
+      (name: lib.nameValuePair "stremio-enhanced/plugins/${file name}" (
+        # Accounts gets the names put into its source.
+        if name == "Accounts" then {
+          text = builtins.replaceStrings [ "{} /* @accountNames@ */" ] [ (builtins.toJSON cfg.accountNames) ]
+            (builtins.readFile ../../files/stremio-enhanced/${file name});
+        } else {
+          source = ../../files/stremio-enhanced/${file name};
+        }))
       cfg.plugins) // lib.optionalAttrs (cfg.theme != null) {
       "stremio-enhanced/themes/${cfg.theme}.theme.css".source =
         ../../files/stremio-enhanced/${cfg.theme}.theme.css;
