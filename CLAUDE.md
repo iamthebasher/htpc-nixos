@@ -225,8 +225,8 @@ plugin). The July 2026 plan to drop TorBox over its new ToS was dropped.
 Still planned, not in use: a self-hosted AIOStreams instance (below), and
 an Arr stack + Jellyfin for anything he wants a permanent copy of.
 
-**AIOStreams (planned, not in use; the container runs but nothing points
-at it) will run on the HTPC itself**, not a separate home
+**AIOStreams (planned, not in use; `aiostreams.enable = false` in
+hosts/htpc/default.nix since 2026-12-07) will run on the HTPC itself**, not a separate home
 server/NAS (neither exists yet — Melchior is still just planned). Tradeoff
 accepted: it's only reachable when the HTPC is on. To avoid Stremio's
 account-wide addon sync polluting his phone/laptop with unreachable

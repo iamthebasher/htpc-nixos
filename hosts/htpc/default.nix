@@ -61,7 +61,9 @@
         package = pkgs.callPackage ../../pkgs/stremio-linux-shell-enhanced { };
         mpvHandoff.enable = true;
       };
-      aiostreams.enable = true;
+      # Off 2026-12-07: nothing uses it yet. Streams come from the StremThru
+      # Torz addon on each person's Stremio account.
+      aiostreams.enable = false;
 
       arr = {
         enable = true;
