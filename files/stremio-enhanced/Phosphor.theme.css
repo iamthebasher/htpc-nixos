@@ -51,8 +51,9 @@ body { background: #000 !important; color: var(--phx-text); }
   display: flex !important; flex-direction: row !important; gap: calc(2 * var(--u)) !important;
   background: none !important; overflow: visible !important;
 }
-/* No Calendar tab. */
-[class*="vertical-nav-bar"] > a[href^="#/calendar"] { display: none !important; }
+/* No Calendar tab. The extra [class] beats the display: flex of the tab rule
+   below, which has the same weight otherwise. */
+[class*="vertical-nav-bar"] > a[class*="nav-tab-button"][href^="#/calendar"] { display: none !important; }
 /* the glass behind the four page tabs */
 [class*="vertical-nav-bar-container"]::before {
   content: ""; position: absolute; z-index: -1; left: 0; top: 0; width: calc(258 * var(--u)); height: 100%;
