@@ -216,15 +216,17 @@ rules via `fullscreenApps`), and the portal pre-authorization. No HDMI-CEC
 rocks.shy.VacuumTube, 2026-12-06), replacing FreeTube + mpv: yt-dlp breaks
 too often. It has its own SponsorBlock, so mpv no longer ships one.
 
-**Content strategy is hybrid, weighted toward Stremio.** Debrid/TorBox died
-as a viable option (TorBox rewrote its ToS in July 2026 to start collecting
-IP/device/geolocation data — conflicts with Asher's privacy stack).
-Decision: Stremio for one-off/won't-rewatch content via a **self-hosted
-AIOStreams instance** (not ElfHosted managed, not the rate-limited public
-one — full control, no rate limits); an Arr stack + Jellyfin for anything
-he wants a permanent copy of (not yet built).
+**Content strategy is hybrid, weighted toward Stremio.** In use now
+(2026-12-04, see the vault's projects/htpc.md): the StremThru Torz addon
+with TorBox behind it, set to cached results only on every Stremio account
+(uncached torrents hung). Torz is a public addon, so it syncs with each
+person's own Stremio account, and the TV uses those accounts (Accounts
+plugin). The July 2026 plan to drop TorBox over its new ToS was dropped.
+Still planned, not in use: a self-hosted AIOStreams instance (below), and
+an Arr stack + Jellyfin for anything he wants a permanent copy of.
 
-**AIOStreams will run on the HTPC itself**, not a separate home
+**AIOStreams (planned, not in use; the container runs but nothing points
+at it) will run on the HTPC itself**, not a separate home
 server/NAS (neither exists yet — Melchior is still just planned). Tradeoff
 accepted: it's only reachable when the HTPC is on. To avoid Stremio's
 account-wide addon sync polluting his phone/laptop with unreachable
