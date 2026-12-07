@@ -1,7 +1,7 @@
 /**
  * @name RemoteFocus
  * @description Makes Stremio's arrow-key focus feel like a TV app: keeps your place, keeps focus on screen and visible.
- * @version 0.3.0
+ * @version 0.4.0
  * @author asher
  */
 // Stremio Web already moves focus with the arrow keys (its own spatial
@@ -11,20 +11,24 @@
 //    first useful item (play, episode, stream).
 // 3. The focused item scrolls to the middle of the screen, so it is never
 //    at the edge or off screen.
-// 4. The focused item gets an outline you can see from the couch. The look is
-//    a placeholder until Asher picks one (it belongs in the theme).
-// 5. Arrows skip the search box. The remote's Search key still opens it
-//    (RemoteKeys does that by calling focus() directly).
+// 4. The focused item gets the Phosphor focus look: a 1 px white ring and a
+//    hard shadow. Focus never changes the fill of the item.
+// 5. Arrows skip the open search text box, because it traps them. They do
+//    reach the search button in the nav bar.
 (function () {
   const DEBUG = true;
   const log = (m) => { if (DEBUG) console.log("[Plugin] [RemoteFocus] " + m); };
 
-  // --- 4. the outline (placeholder look) ---
+  // --- 4. the focus ring (Phosphor spec) ---
   // Drawn inside the element (negative offset), because many of Stremio's
   // tiles sit in boxes with overflow: hidden, which would cut an outer one.
   const style = document.createElement("style");
   style.textContent = `
-    :focus { outline: 4px solid #ffffff !important; outline-offset: -4px !important; }
+    :focus {
+      outline: 1px solid #ffffff !important;
+      outline-offset: -1px !important;
+      box-shadow: 0 1px 2px rgba(0,0,0,.9), 0 4px 10px rgba(0,0,0,.45) !important;
+    }
   `;
   document.head.appendChild(style);
 
@@ -77,8 +81,8 @@
   //   board, library, discover, search: titles ("meta-item"), and on the
   //   board dx.bi's continue-watching cards ("dxe-air")
   function preferredFor(route) {
-    if (/^#\/detail/.test(route)) return /(^|\s)(video|stream)-/;
-    if (/^#\/(library|discover|search)/.test(route) || route === "" || route === "#/") return /(^|\s)(meta-item-link|dxe-air)/;
+    if (/^#\/detail/.test(route)) return /(^|\s)((video|stream)-|phx-start)/;
+    if (/^#\/(library|discover|search)/.test(route) || route === "" || route === "#/") return /(^|\s)(meta-item-link|dxe-air|phx-card)/;
     return null;
   }
 
@@ -219,16 +223,16 @@
     }, 80);
   }, true);
 
-  // --- 5. arrows skip the search box ---
+  // --- 5. arrows skip the open search text box ---
   // Out of the tab order, Stremio's arrow navigation does not stop on it.
   // focus() from the Search key still works on it.
   function hideSearch() {
     for (const el of document.querySelectorAll(SEARCH)) {
-      if (el.tabIndex >= 0) el.tabIndex = -1;
+      if (el.tagName === "INPUT" && el.tabIndex >= 0) el.tabIndex = -1;
     }
   }
   new MutationObserver(hideSearch).observe(document.documentElement, { childList: true, subtree: true });
   hideSearch();
 
-  log("running v0.3");
+  log("running v0.4");
 })();

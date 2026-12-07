@@ -1,0 +1,243 @@
+/**
+ * @name Phosphor
+ * @description Phosphor style for Stremio: full-screen art, icon nav bar, white focus ring. Needs the Phosphor plugin.
+ * @version 0.3.0
+ * @author asher
+ */
+/* Stremio's class names are "<stem>-<hash>". The hash can change with each
+   Stremio build, so the rules match the stem only.
+   --u is 1 px on a 1920 px wide window. All sizes use it, so the layout keeps
+   its shape in a small window and on the TV. */
+:root {
+  --u: calc(100vw / 1920);
+  --phx-text: #d4d4d8; --phx-dim: #8a8a90; --phx-lit: rgba(255,255,255,.10);
+  --phx-glass: rgba(0,0,0,.35); --phx-ink: #141416;
+  --phx-lift: 0 1px 2px rgba(0,0,0,.9), 0 4px 10px rgba(0,0,0,.45);
+  --phx-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
+  --phx-home-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11 12 4l9 7v9h-6v-6H9v6H3z'/%3E%3C/svg%3E");
+  --phx-disc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m15.5 8.5-2 5-5 2 2-5z'/%3E%3C/svg%3E");
+  --phx-lib: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4v16M10 4v16M15 5l4 15'/%3E%3C/svg%3E");
+  --phx-cal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='2'/%3E%3Cpath d='M4 10h16M8 3v4M16 3v4'/%3E%3C/svg%3E");
+  --phx-add: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h4.5a2.5 2.5 0 1 1 5 0H18v4.5a2.5 2.5 0 1 1 0 5V21H4v-4a2 2 0 1 0 0-4z'/%3E%3C/svg%3E");
+  --phx-set: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3h3.4l.5 2.6 1.9 1.1 2.5-.9 1.7 2.9-2 1.8v2.2l2 1.8-1.7 2.9-2.5-.9-1.9 1.1-.5 2.6h-3.4l-.5-2.6-1.9-1.1-2.5.9-1.7-2.9 2-1.8v-2.2l-2-1.8 1.7-2.9 2.5.9 1.9-1.1z'/%3E%3Ccircle cx='12' cy='11.6' r='2.8'/%3E%3C/svg%3E");
+}
+/* Stremio's own colours. Controls are white, menus are Ink, nothing is blue,
+   purple or green. */
+:root, body {
+  --background-color-primary: #000 !important; --background-color-secondary: #0c0c0e !important;
+  --modal-background-color: #141416 !important; --overlay-background-color: rgba(0,0,0,.65) !important;
+  --drop-shadow-color: rgba(0,0,0,.9) !important; --foreground-color-secondary: #d4d4d8 !important;
+  --accent-color: #f2f2f2 !important; --accent-background-color: #f2f2f2 !important; --accent-foreground-color: #141416 !important;
+  --action-color: #f2f2f2 !important; --action-background-color: #f2f2f2 !important; --action-foreground-color: #141416 !important;
+  --success-color: #f2f2f2 !important; --filters-color: #f2f2f2 !important;
+  --danger-color: #e50000 !important; --warning-color: #e5e500 !important;
+}
+/* The chosen filter (library, discover) looks like the open season tab. */
+[class*="chip-"][class*="active-"] { background-color: var(--phx-lit) !important; color: #fff !important; }
+body, body * { font-family: "Libertinus Serif", serif !important; }
+body { background: #000 !important; color: var(--phx-text); }
+:focus {
+  outline: 1px solid #fff !important; outline-offset: -1px !important;
+  box-shadow: var(--phx-lift) !important;
+}
+
+/* ---- nav bar: icons only, top centre ---- */
+[class*="main-nav-bars-container"] > [class*="vertical-nav-bar"] {
+  position: fixed !important; z-index: 20; top: calc(28 * var(--u)); left: calc(800 * var(--u));
+  width: auto !important; height: calc(64 * var(--u)) !important; padding: calc(6 * var(--u)) !important;
+  display: flex !important; flex-direction: row !important; gap: calc(2 * var(--u)) !important;
+  background: none !important; overflow: visible !important;
+}
+/* the glass behind the five page tabs */
+[class*="vertical-nav-bar-container"]::before {
+  content: ""; position: absolute; z-index: -1; left: 0; top: 0; width: calc(320 * var(--u)); height: 100%;
+  border-radius: calc(12 * var(--u)); background: var(--phx-glass); backdrop-filter: blur(24px);
+}
+[class*="vertical-nav-bar"] > a[class*="nav-tab-button"] {
+  width: calc(60 * var(--u)) !important; height: calc(52 * var(--u)) !important; min-height: 0 !important;
+  margin: 0 !important; padding: 0 !important; border-radius: calc(8 * var(--u)) !important;
+  display: flex !important; align-items: center; justify-content: center; background: none !important;
+}
+[class*="vertical-nav-bar"] > a[class*="nav-tab-button"].selected { background: var(--phx-lit) !important; }
+[class*="vertical-nav-bar"] > a > * { display: none !important; }
+[class*="vertical-nav-bar"] > a::after,
+[class*="horizontal-nav-bar"] > [class*="search-bar-container"]::after {
+  content: ""; width: calc(30 * var(--u)); height: calc(30 * var(--u));
+  background: center / contain no-repeat var(--phx-home-i);
+}
+[class*="vertical-nav-bar"] > a[href^="#/discover"]::after { background-image: var(--phx-disc); }
+[class*="vertical-nav-bar"] > a[href^="#/library"]::after { background-image: var(--phx-lib); }
+[class*="vertical-nav-bar"] > a[href^="#/calendar"]::after { background-image: var(--phx-cal); }
+[class*="vertical-nav-bar"] > a[href^="#/settings"]::after { background-image: var(--phx-set); }
+[class*="vertical-nav-bar"] > a[href^="#/addons"]::after { background-image: var(--phx-add); }
+[class*="vertical-nav-bar"] > a[href^="#/settings"] {
+  width: calc(72 * var(--u)) !important; height: calc(64 * var(--u)) !important;
+  margin: calc(-6 * var(--u)) 0 calc(-6 * var(--u)) calc(20 * var(--u)) !important; flex: none; border-radius: calc(12 * var(--u)) !important;
+  background: var(--phx-glass) !important; backdrop-filter: blur(24px);
+}
+[class*="main-nav-bars-container"] > [class*="horizontal-nav-bar"] {
+  position: fixed !important; z-index: 21; top: 0; left: 0; width: 0 !important; height: 0 !important;
+  background: none !important; overflow: visible !important; padding: 0 !important;
+}
+[class*="main-nav-bars-container"] > [class*="horizontal-nav-bar"] > [class*="logo-container"],
+[class*="main-nav-bars-container"] > [class*="horizontal-nav-bar"] > [class*="buttons-container"] { display: none !important; }
+[class*="horizontal-nav-bar"] > [class*="search-bar-container"] {
+  position: fixed !important; top: calc(28 * var(--u)); left: calc(712 * var(--u)); margin: 0 !important;
+  width: calc(72 * var(--u)) !important; height: calc(64 * var(--u)) !important; min-width: 0 !important; max-width: none !important;
+  display: flex; align-items: center; justify-content: center; border: 0 !important;
+  border-radius: calc(12 * var(--u)) !important; background: var(--phx-glass) !important; backdrop-filter: blur(24px);
+}
+[class*="horizontal-nav-bar"] > [class*="search-bar-container"]::after { background-image: var(--phx-search); pointer-events: none; }
+[class*="nav-content-container"] { position: absolute !important; inset: 0 !important; padding-top: calc(110 * var(--u)); }
+
+/* ---- shared parts the plugin draws ---- */
+/* Stremio sets a font size on every element. Take the size of the parent. */
+.phx-info :where(div, span), .phx-src :where(div, span), .phx-btn, .phx-head :where(div) { font-size: inherit; }
+.phx-bg { position: absolute; inset: 0; background: center 20% / cover no-repeat; transition: opacity .25s; }
+.phx-shade { position: absolute; inset: 0; background: linear-gradient(90deg,#000d 0,#0007 40%,#0000 70%), linear-gradient(0deg,#000 8%,#000a 40%,#0000 70%); }
+.phx-info { position: absolute; left: calc(80 * var(--u)); width: calc(860 * var(--u)); color: var(--phx-text); font-size: calc(24 * var(--u)); line-height: 1.3; }
+.phx-info .phx-logo { display: block; height: calc(150 * var(--u)); max-width: calc(560 * var(--u)); object-fit: contain; object-position: left bottom; }
+.phx-info h1 { font-weight: 400; font-size: calc(96 * var(--u)); line-height: 1.05; color: #fff; margin: 0; }
+.phx-facts { margin: calc(22 * var(--u)) 0 calc(10 * var(--u)); }
+.phx-desc { font-size: calc(26 * var(--u)); max-width: calc(800 * var(--u)); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.phx-cred { display: grid; grid-template-columns: calc(96 * var(--u)) 1fr; gap: calc(4 * var(--u)) calc(16 * var(--u)); margin-top: calc(16 * var(--u)); }
+.phx-dim, .phx-cred > :nth-child(odd) { color: var(--phx-dim); }
+.phx-row { display: flex; gap: calc(20 * var(--u)); overflow-x: auto; scrollbar-width: none; padding: 0 calc(80 * var(--u)); }
+.phx-row::-webkit-scrollbar { display: none; }
+.phx-card { flex: none; position: relative; border-radius: calc(8 * var(--u)); background: #141416 center / cover no-repeat; box-shadow: 0 4px 14px #0006; }
+.phx-wide { width: calc(400 * var(--u)); height: calc(225 * var(--u)); }
+.phx-wide::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(0deg,#000b,#0000 60%); }
+.phx-wide .phx-logo { position: absolute; left: calc(16 * var(--u)); bottom: calc(30 * var(--u)); height: calc(68 * var(--u)); max-width: 55%; object-fit: contain; object-position: left bottom; }
+.phx-wide .phx-name { position: absolute; left: calc(16 * var(--u)); right: calc(16 * var(--u)); bottom: calc(30 * var(--u)); color: #fff; font-size: calc(30 * var(--u)); line-height: 1.1; }
+.phx-poster { width: calc(190 * var(--u)); height: calc(285 * var(--u)); }
+.phx-score { position: absolute; top: calc(10 * var(--u)); right: calc(10 * var(--u)); background: #0c0c0ecc; border-radius: calc(6 * var(--u)); padding: calc(1 * var(--u)) calc(9 * var(--u)) calc(2 * var(--u)); font-size: calc(21 * var(--u)); color: var(--phx-text); }
+.phx-score:empty { display: none; }
+.phx-bar { position: absolute; left: calc(12 * var(--u)); right: calc(12 * var(--u)); bottom: calc(12 * var(--u)); height: calc(4 * var(--u)); border-radius: 2px; background: #0009; }
+.phx-bar i { display: block; height: 100%; border-radius: 2px; background: #f2f2f2; }
+.phx-tabs { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: calc(6 * var(--u)); border-radius: calc(10 * var(--u)); background: var(--phx-glass); backdrop-filter: blur(24px); }
+.phx-tab { flex: none; padding: calc(9 * var(--u)) calc(22 * var(--u)); border-radius: calc(8 * var(--u)); color: var(--phx-dim); font-size: calc(24 * var(--u)); line-height: 1.3; cursor: pointer; }
+.phx-tab.on { background: var(--phx-lit); color: #fff; }
+.phx-tab small { font-size: calc(20 * var(--u)); color: var(--phx-dim); }
+
+/* ---- home ---- */
+.phx-has-home [class*="board-content-"]:not([class*="board-content-container"]) { display: none !important; }
+#phx-home { position: absolute; inset: 0; overflow: hidden; background: #000; }
+#phx-home .phx-info { top: calc(130 * var(--u)); }
+#phx-home .phx-rows { position: absolute; left: 0; right: 0; top: calc(570 * var(--u)); bottom: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: calc(40 * var(--u)); }
+#phx-home h2 { font-weight: 400; font-size: calc(28 * var(--u)); line-height: 1.3; color: var(--phx-text); margin: 0 0 calc(14 * var(--u)) calc(80 * var(--u)); }
+#phx-home section { margin-bottom: calc(27 * var(--u)); }
+
+/* ---- title page ---- */
+.phx-title > nav, .phx-title [class*="tint-"] { display: none !important; }
+.phx-title [class*="background-"] { filter: none !important; }
+.phx-title [class*="background-"] img { opacity: 1 !important; }
+.phx-title [class*="content-"]:has(> section) { position: absolute !important; inset: 0 !important; padding: 0 !important; display: block !important; }
+.phx-title [class*="content-"] > [class*="hero-"] { display: none !important; }
+#phx-hero { position: absolute; inset: 0; }
+#phx-hero .phx-info { top: calc(100 * var(--u)); }
+.phx-film:not(.phx-pick) #phx-hero .phx-info { top: auto; bottom: calc(90 * var(--u)); }
+.phx-film:not(.phx-pick) section[class*="streams"] { visibility: hidden !important; }
+.phx-acts { display: flex; gap: calc(16 * var(--u)); margin-top: calc(30 * var(--u)); }
+.phx-btn { font-size: calc(24 * var(--u)) !important; display: inline-flex; align-items: center; justify-content: center; gap: calc(12 * var(--u)); height: calc(58 * var(--u)); min-width: calc(58 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--phx-glass); backdrop-filter: blur(24px); color: var(--phx-text); cursor: pointer; }
+.phx-btn svg { width: calc(30 * var(--u)); height: calc(30 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.phx-btn.on svg { fill: currentColor; }
+.phx-btn.pri { padding: 0 calc(26 * var(--u)); background: #f2f2f2; color: #141416; }
+.phx-btn.pri svg { fill: #141416; }
+/* on a white button, a white ring cannot be seen: leave a dark gap */
+.phx-btn.pri:focus { outline-offset: 3px !important; }
+
+/* the panel (episodes or streams) becomes a strip along the bottom */
+.phx-title section[class*="panel"] {
+  position: absolute !important; left: 0 !important; right: 0 !important; top: calc(680 * var(--u)) !important; bottom: 0 !important;
+  width: auto !important; max-width: none !important; height: auto !important; max-height: none !important; margin: 0 !important; padding: 0 !important;
+  background: none !important; backdrop-filter: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important;
+}
+.phx-title section[class*="panel"] > [class*="header-"], .phx-title section [class*="search-"] { display: none !important; }
+.phx-head { position: absolute; left: calc(80 * var(--u)); right: calc(80 * var(--u)); top: 0; height: calc(60 * var(--u)); display: flex; align-items: center; gap: calc(28 * var(--u)); }
+.phx-head .phx-ep { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-size: calc(34 * var(--u)); }
+.phx-title section > [class*="body-"] { position: absolute !important; left: 0; right: 0; top: calc(80 * var(--u)); bottom: 0; padding: 0 !important; overflow: visible !important; mask: none !important; }
+.phx-title section [class*="list-"], .phx-title section [class*="groups-"] {
+  display: flex !important; flex-direction: row !important; gap: calc(20 * var(--u)) !important; height: auto !important; margin: 0 !important;
+  padding: 0 calc(80 * var(--u)) calc(8 * var(--u)) !important; overflow-x: auto !important; scrollbar-width: none;
+}
+/* episodes */
+.phx-title section [class*="row-"] { flex: none; width: calc(370 * var(--u)) !important; height: auto !important; margin: 0 !important; padding: 0 !important; }
+.phx-title [class*="video-"] { display: block !important; width: 100% !important; height: auto !important; padding: 0 !important; margin: 0 !important; background: none !important; border-radius: calc(8 * var(--u)) !important; }
+.phx-title [class*="video-"] [class*="thumbnail-"] { position: relative; width: 100% !important; height: calc(208 * var(--u)) !important; max-width: none !important; border-radius: calc(8 * var(--u)) !important; overflow: hidden; }
+.phx-title [class*="video-"] [class*="thumbnail-"] img { width: 100% !important; height: 100% !important; object-fit: cover; }
+.phx-title [class*="video-"]:focus { outline: 0 !important; box-shadow: none !important; }
+.phx-title [class*="video-"]:focus [class*="thumbnail-"] { outline: 1px solid #fff; outline-offset: -1px; box-shadow: var(--phx-lift); }
+.phx-title [class*="video-"] [class*="info-"] { padding: calc(12 * var(--u)) 0 0 !important; }
+.phx-title [class*="video-"] [class*="title-"] { font-size: calc(24 * var(--u)) !important; font-weight: 400 !important; color: var(--phx-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block !important; }
+.phx-title [class*="video-"]:focus [class*="title-"] { color: #fff; }
+.phx-title [class*="video-"] [class*="meta-"] { font-size: calc(21 * var(--u)) !important; color: var(--phx-dim) !important; }
+/* streams: one card for each source */
+.phx-still { flex: none; width: calc(370 * var(--u)); height: calc(208 * var(--u)); border-radius: calc(8 * var(--u)); background: #141416 center / cover; }
+.phx-title [class*="group-label"] { display: none !important; }
+.phx-title a[class*="stream-"], .phx-title div[class*="stream-"][tabindex] {
+  flex: none !important; display: block !important; position: relative; width: calc(330 * var(--u)) !important; height: calc(208 * var(--u)) !important; min-height: 0 !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: calc(12 * var(--u)) !important; background: var(--phx-glass) !important; backdrop-filter: blur(24px);
+}
+.phx-title [class*="stream-"].phx-off { display: none !important; }
+.phx-title [class*="stream-"] > :not(.phx-src) { display: none !important; }
+.phx-src { position: absolute; inset: 0; padding: calc(20 * var(--u)) calc(24 * var(--u)); display: flex; flex-direction: column; justify-content: space-between; font-size: calc(24 * var(--u)); line-height: 1.3; color: var(--phx-text); }
+.phx-src b { font-weight: 400; font-size: calc(40 * var(--u)); line-height: 1; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phx-src div > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Each addon has its own box around its sources. Ignore the boxes, so that
+   all sources are in one row. */
+.phx-title section [class*="groups-"] > :not([class*="stream-"]):not(.phx-still) { display: contents !important; }
+.phx-title section [class*="install-button"] { display: none !important; }
+/* clip, not hidden: a hidden box can still scroll when an item takes focus */
+.phx-title, .phx-title [class*="content-"]:has(> section), .phx-title section[class*="panel"] { overflow: clip !important; }
+
+/* ---- search ---- */
+/* Closed, it is an icon button. The text is see-through, not hidden, so that
+   the button can still take focus and show the ring. */
+[class*="horizontal-nav-bar"] > [class*="search-bar-container"]:not(:has(input)) > [class*="search-input"] {
+  position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important;
+  border-radius: calc(12 * var(--u)) !important; background: none !important;
+}
+[class*="horizontal-nav-bar"] > [class*="search-bar-container"]:not(:has(input)) > [class*="search-input"] > * { visibility: hidden; }
+[class*="horizontal-nav-bar"] > [class*="search-bar-container"] > [class*="submit-button"] { display: none !important; }
+/* Open, it is a large text box, and the tabs make room for it. */
+[class*="horizontal-nav-bar"] > [class*="search-bar-container"]:has(input) {
+  top: calc(60 * var(--u)); left: calc(360 * var(--u)); width: calc(1200 * var(--u)) !important; height: calc(84 * var(--u)) !important;
+  padding: 0 calc(28 * var(--u)) !important; gap: calc(20 * var(--u)); justify-content: flex-start; flex-direction: row-reverse;
+  border-radius: calc(10 * var(--u)) !important; background: #0c0c0e !important; box-shadow: var(--phx-lift) !important;
+}
+/* Spec: a text box with text in it lifts. An empty one lies flat. */
+[class*="search-bar-container"]:has(input:placeholder-shown) { box-shadow: none !important; }
+/* The suggestions are a menu: solid Ink, hard shadow, no border. */
+[class*="search-bar-container"] > [class*="menu-container"] {
+  top: calc(100% + 8 * var(--u)) !important; border: 0 !important; border-radius: calc(12 * var(--u)) !important;
+  background: var(--phx-ink) !important; box-shadow: 0 1px 2px rgba(0,0,0,.9), 0 6px 14px rgba(0,0,0,.7) !important;
+}
+/* The Addons page has its own search box, under the nav bar. */
+[class*="nav-content-container"] label[class*="search-bar-container"] {
+  position: fixed !important; z-index: 10; top: calc(110 * var(--u)); left: calc(360 * var(--u)); margin: 0 !important;
+  width: calc(1200 * var(--u)) !important; max-width: none !important; height: calc(84 * var(--u)) !important; padding: 0 calc(28 * var(--u)) !important;
+  display: flex !important; flex-direction: row-reverse; align-items: center; gap: calc(20 * var(--u)); border: 0 !important;
+  border-radius: calc(10 * var(--u)) !important; background: #0c0c0e !important; box-shadow: var(--phx-lift);
+}
+[class*="nav-content-container"] label[class*="search-bar-container"] > svg { display: none !important; }
+[class*="nav-content-container"] label[class*="search-bar-container"]::after { content: ""; width: calc(30 * var(--u)); height: calc(30 * var(--u)); background: center / contain no-repeat var(--phx-search); }
+[class*="nav-content-container"] label[class*="search-bar-container"] input {
+  flex: 1; width: auto !important; height: 100% !important; padding: 0 !important; background: none !important; color: #fff !important;
+  font-size: calc(34 * var(--u)) !important; outline: 0 !important; box-shadow: none !important;
+}
+[class*="nav-content-container"]:has(label[class*="search-bar-container"]) { padding-top: calc(214 * var(--u)); }
+[class*="horizontal-nav-bar"] > [class*="search-bar-container"] input {
+  flex: 1; width: auto !important; height: 100% !important; padding: 0 !important; background: none !important; color: #fff !important;
+  font-size: calc(34 * var(--u)) !important; outline: 0 !important; box-shadow: none !important;
+}
+[class*="main-nav-bars-container"]:has(> [class*="horizontal-nav-bar"] input) > [class*="vertical-nav-bar"] { display: none !important; }
+[class*="main-nav-bars-container"]:has(> [class*="horizontal-nav-bar"] input) > [class*="nav-content-container"] { padding-top: calc(190 * var(--u)); }
+
+/* ---- focus ring of an episode ---- */
+/* The picture covers an outline on its box, so draw the ring above it. */
+.phx-title [class*="video-"]:focus [class*="thumbnail-"]::after {
+  content: ""; position: absolute; z-index: 5; inset: 0; border: 1px solid #fff; border-radius: inherit; pointer-events: none;
+}
+/* A show with one season: a plain label, nothing to choose. */
+.phx-tab.phx-only { color: #fff; cursor: default; }
+.phx-title [class*="video-"] [class*="meta-"] * { font-size: inherit !important; color: inherit !important; }

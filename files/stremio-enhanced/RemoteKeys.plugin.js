@@ -41,6 +41,8 @@
   }
 
   function back() {
+    // The Phosphor plugin closes its film stream picker first.
+    if (window.phosphorBack && window.phosphorBack()) return "close the stream picker";
     const route = window.location.hash;
     // Search: straight back to the Board. Stremio rewrites the address on
     // every keystroke (#/search?search=...) and refocuses the box, so
