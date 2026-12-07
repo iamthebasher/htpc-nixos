@@ -1,7 +1,7 @@
 /**
  * @name Phosphor
  * @description Home, title pages and the stream picker in the Phosphor layout. Needs the Phosphor theme.
- * @version 0.3.0
+ * @version 0.4.0
  * @author asher
  */
 // What this plugin does:
@@ -208,7 +208,7 @@
       }
       // These buttons press Stremio's own buttons, so Stremio does the saving.
       const press = (re) => () => { const b = [...page.querySelectorAll('[class*="toggle-button"]')].find((x) => re.test(x.getAttribute("aria-label") || "")); if (b) b.click(); else log("no Stremio button for " + re); };
-      acts.append(button("phx-btn", "Library", press(/library/i), icon(meta.inLibrary ? "tick" : "plus")));
+      acts.append(button("phx-btn" + (meta.inLibrary ? " sel" : ""), "Library", press(/library/i), icon(meta.inLibrary ? "tick" : "plus")));
       const love = [...page.querySelectorAll('[class*="toggle-button"]')].find((x) => /love/i.test(x.getAttribute("aria-label") || ""));
       if (love) acts.append(button("phx-btn" + (love.getAttribute("aria-pressed") === "true" ? " on" : ""), "Favourite", press(/love/i), icon("heart")));
       const fresh = h("div", { id: "phx-hero" }, h("div", { class: "phx-shade" }), h("div", { class: "phx-info" }, title,
@@ -384,5 +384,5 @@
   new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
   window.addEventListener("hashchange", soon);
   soon();
-  log("running v0.3");
+  log("running v0.4");
 })();

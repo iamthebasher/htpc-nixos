@@ -1,7 +1,7 @@
 /**
  * @name Phosphor
  * @description Phosphor style for Stremio: full-screen art, icon nav bar, white focus ring. Needs the Phosphor plugin.
- * @version 0.3.0
+ * @version 0.4.3
  * @author asher
  */
 /* Stremio's class names are "<stem>-<hash>". The hash can change with each
@@ -13,6 +13,9 @@
   --phx-text: #d4d4d8; --phx-dim: #8a8a90; --phx-lit: rgba(255,255,255,.10);
   --phx-glass: rgba(0,0,0,.35); --phx-ink: #141416;
   --phx-lift: 0 1px 2px rgba(0,0,0,.9), 0 4px 10px rgba(0,0,0,.45);
+  --phx-sink: inset 0 2px 5px rgba(0,0,0,.75);
+  --phx-menu: 0 1px 2px rgba(0,0,0,.9), 0 6px 14px rgba(0,0,0,.7);
+  --phx-track: inset 0 2px 5px rgba(0,0,0,.75), inset 0 0 0 1px rgba(0,0,0,.35);
   --phx-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
   --phx-home-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11 12 4l9 7v9h-6v-6H9v6H3z'/%3E%3C/svg%3E");
   --phx-disc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m15.5 8.5-2 5-5 2 2-5z'/%3E%3C/svg%3E");
@@ -185,7 +188,7 @@ body { background: #000 !important; color: var(--phx-text); }
 .phx-src div > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Each addon has its own box around its sources. Ignore the boxes, so that
    all sources are in one row. */
-.phx-title section [class*="groups-"] > :not([class*="stream-"]):not(.phx-still) { display: contents !important; }
+.phx-title section [class*="groups-"] > :not([class*="stream-"]):not(.phx-still):not([class*="install-button"]) { display: contents !important; }
 .phx-title section [class*="install-button"] { display: none !important; }
 /* clip, not hidden: a hidden box can still scroll when an item takes focus */
 .phx-title, .phx-title [class*="content-"]:has(> section), .phx-title section[class*="panel"] { overflow: clip !important; }
@@ -241,3 +244,104 @@ body { background: #000 !important; color: var(--phx-text); }
 /* A show with one season: a plain label, nothing to choose. */
 .phx-tab.phx-only { color: #fff; cursor: default; }
 .phx-title [class*="video-"] [class*="meta-"] * { font-size: inherit !important; color: inherit !important; }
+
+/* ==== shadows (Phosphor spec, "Controls" and "Menus") ====
+   lift:  focused, hovered, or a text box with text in it
+   sink:  pressed, or selected
+   track: the inside of switches and sliders
+   menu:  menus, dropdowns, tooltips, dialogs */
+
+/* Stremio sets overflow: hidden on every element, which cuts the shadow of
+   each item at the edge of its parent. Let these parents show it. */
+.phx-info, .phx-acts, .phx-head, .phx-tabs, #phx-home section,
+.phx-title section [class*="row-"], .phx-title [class*="video-"],
+[class*="horizontal-nav-bar"] > [class*="search-bar-container"],
+[class*="selectable-inputs-container"], [class*="multiselect-menu"],
+[class*="meta-item-container"], [class*="meta-item-link"] { overflow: visible !important; }
+/* .phx-desc must still cut long text. */
+.phx-tabs:has(> :nth-child(9)) { overflow-x: auto !important; }
+/* A row that scrolls must cut its content. Give it room for the shadow
+   inside, and pull it back by the same amount, so that nothing moves. */
+.phx-row { padding-top: calc(16 * var(--u)); padding-bottom: calc(24 * var(--u)); margin: calc(-16 * var(--u)) 0 calc(-24 * var(--u)); }
+.phx-title section [class*="list-"], .phx-title section [class*="groups-"] {
+  padding-top: calc(16 * var(--u)) !important; padding-bottom: calc(24 * var(--u)) !important; margin-top: calc(-16 * var(--u)) !important;
+}
+
+/* lift */
+.phx-card:hover, .phx-btn:hover, .phx-tab[tabindex]:hover,
+[class*="vertical-nav-bar"] > a:hover, [class*="multiselect-menu"] > [class*="button-"]:hover,
+.phx-title a[class*="stream-"]:hover { box-shadow: var(--phx-lift) !important; }
+.phx-btn:not(.pri):hover, .phx-tab[tabindex]:hover, [class*="vertical-nav-bar"] > a:hover { background: var(--phx-lit) !important; }
+.phx-title [class*="video-"]:is(:focus, :hover) [class*="thumbnail-"] { box-shadow: var(--phx-lift) !important; }
+/* Posters: the thin ring and the lift, in place of Stremio's thick ring. The
+   ring is around the picture only, not around the name. */
+[class*="meta-item-container"]:is(:focus-within, .active, .hovered, .selected) [class*="poster-container"] { box-shadow: 0 0 0 1px #fff, var(--phx-lift) !important; }
+[class*="meta-item-link"]:focus { outline: 0 !important; box-shadow: none !important; }
+
+/* sink */
+.phx-tab.on, .phx-btn.on, .phx-btn.sel, [class*="vertical-nav-bar"] > a.selected,
+[class*="chip-"][class*="active-"], [class*="multiselect-menu"] > [aria-expanded="true"],
+[class*="menu-"] [class*="item-"][class*="selected-"], [role="tab"][aria-selected="true"], [aria-pressed="true"]:not([class*="toggle-button"]),
+:is(.phx-btn, .phx-tab[tabindex], [class*="button-container"]):active { box-shadow: var(--phx-sink) !important; }
+/* Selected and focused: both. */
+:is(.phx-tab.on, .phx-btn.on, .phx-btn.sel, [class*="vertical-nav-bar"] > a.selected, [class*="chip-"][class*="active-"],
+[class*="multiselect-menu"] > [aria-expanded="true"], [class*="menu-"] [class*="item-"][class*="selected-"]):focus { box-shadow: var(--phx-sink), var(--phx-lift) !important; }
+/* A pressed button dims its label. */
+:is(.phx-btn, .phx-tab[tabindex]):active { color: var(--phx-dim); }
+
+/* track */
+/* (a switch is a square box with the round track inside it) */
+[role="switch"] > [class*="toggle-"], [class*="scale-"] [class*="track-"], [class*="scale-"] [class*="fill-"],
+[class*="slider-"] [class*="track-"], input[type="range"] { box-shadow: var(--phx-track) !important; }
+[role="switch"]:focus { border-radius: 999px; }
+
+/* menu */
+:root, html[data-color-scheme], body { --outer-glow: var(--phx-menu) !important; }
+[class*="dropdown-"][role="listbox"], [class*="context-menu-"], [class*="portal-menu"], [class*="search-dropdown"],
+[class*="label-container"] > [class*="menu-container"], [class*="tooltip-container"], [class*="modal-dialog-container"],
+[class*="toast-item-container"] { border: 0 !important; box-shadow: var(--phx-menu) !important; }
+
+/* Checkbox: a white tick. Stremio fills the box, and white on white is blank. */
+[class*="checkbox-container"][class*="checked-"] { background-color: var(--phx-lit) !important; }
+
+/* No "Receive notifications for new episodes" switch on the show page. This
+   only hides the switch. It does not change the setting. */
+.phx-title section [class*="notifications-"] { display: none !important; }
+.phx-title [class*="video-"] :is([class*="title-"], [class*="meta-"], [class*="meta-"] *) { line-height: 1.35 !important; }
+
+/* Over dark art, the inner shadow hides about 1.5 px of the selected tab at
+   the top, and almost nothing at the sides and the bottom. The top padding is
+   smaller by that much, so that the gap looks the same on all sides. The bar
+   is 60 px high, like its row, which keeps it on whole pixels. */
+.phx-tabs { padding: calc(4.5 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)); }
+.phx-tab { height: calc(49.5 * var(--u)); padding-top: 0; padding-bottom: 0; line-height: calc(49.5 * var(--u)) !important; }
+.phx-tabs:has(> .phx-only) { padding: calc(5.25 * var(--u)) calc(6 * var(--u)); }
+
+/* ==== layers and window shape ==== */
+/* Title page, from back to front: art, fade and text, then the strip. Set it
+   here in numbers: WebKit drew the fade over the strip without them. */
+.phx-title > #phx-hero { z-index: 1; }
+.phx-title > [class*="content-"] { position: absolute !important; inset: 0 !important; z-index: 2 !important; pointer-events: none; }
+.phx-title > [class*="content-"] > section { pointer-events: auto; }
+.phx-shade { pointer-events: none; }
+/* The sizes follow the window's width. In a tall window, keep the strip and
+   the rows at the bottom, and let the fade end with them. At 16:9 this is the
+   same as before. */
+.phx-title section[class*="panel"] { top: auto !important; height: calc(400 * var(--u)) !important; }
+#phx-home .phx-rows { top: auto; height: calc(510 * var(--u)); }
+.phx-shade { background: linear-gradient(90deg,#000d 0,#0007 40%,#0000 70%), linear-gradient(0deg,#000 calc(86 * var(--u)),#000a calc(432 * var(--u)),#0000 calc(756 * var(--u))); }
+/* Stremio's empty page box lies over the home cards and takes the clicks. */
+.phx-has-home > [class*="nav-content-container"] { pointer-events: none; }
+/* Spec: warning yellow is for icons only, never a fill. */
+[class*="warning-container"] { background-color: var(--phx-ink) !important; color: var(--phx-text) !important; box-shadow: var(--phx-menu) !important; }
+
+/* ---- home rows: never cut a row in half ---- */
+/* Scroll by whole rows. The space under the last row lets it reach the top. */
+#phx-home .phx-rows { scroll-snap-type: y mandatory; padding-bottom: 0; }
+#phx-home section { scroll-snap-align: start; }
+#phx-home section:last-child { margin-bottom: 0; min-height: calc(510 * var(--u)); }
+/* A tall window has room for both rows, so nothing scrolls. */
+@media (max-aspect-ratio: 154/100) {
+  #phx-home .phx-rows { height: auto; overflow: visible !important; padding-bottom: calc(40 * var(--u)); }
+  #phx-home section:last-child { min-height: 0; }
+}
