@@ -53,6 +53,7 @@ hl.config({
 
     cursor = {
         inactive_timeout = 3,  -- hide the air-mouse pointer when idle
+        hide_on_key_press = true,  -- a remote button hides the pointer until the air mouse moves
     },
 
     render = {
