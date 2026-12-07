@@ -50,28 +50,55 @@
     log("saved an account (" + list.length + " in all)");
   }
 
+  // Send a login to Stremio's core and wait for the answer: true when it
+  // worked, false when it failed. The core sends a "UserAuthenticated" event,
+  // or an "Error" event whose source is "UserAuthenticated" (the same error
+  // Stremio shows as a message). If those events cannot be heard, check the
+  // account every 0.5 s instead, for up to 15 s.
+  function authenticate(args, done) {
+    return new Promise((resolve) => {
+      const t = window.core;
+      let over = false;
+      const finish = (ok) => {
+        if (over) return;
+        over = true;
+        if (t && t.off) t.off("CoreEvent", onEvent);
+        resolve(ok);
+      };
+      const onEvent = (e) => {
+        if (!e) return;
+        if (e.event === "UserAuthenticated") finish(true);
+        else if (e.event === "Error" && e.args && e.args.source && e.args.source.event === "UserAuthenticated") finish(false);
+      };
+      if (t && t.on) t.on("CoreEvent", onEvent); else log("no core events, checking every 0.5 s");
+      t.dispatch({ action: "Ctx", args: { action: "Authenticate", args } });
+      (async () => {
+        for (let i = 0; i < 30 && !over; i++) {
+          await new Promise((r) => setTimeout(r, 500));
+          const c = await ctx(), auth = c && c.profile && c.profile.auth;
+          if (auth && done(auth)) return finish(true);
+        }
+        finish(false);
+      })();
+    });
+  }
+
   // --- 2. switch ---
   let switching = false;
   async function switchTo(account) {
     if (switching || account.id === current) return;
     switching = true;
     log("switching");
-    window.core.dispatch({ action: "Ctx", args: { action: "Authenticate", args: { type: "LoginWithToken", token: account.key } } });
-    // Wait up to 15 s for the new account to be the one logged in.
-    for (let i = 0; i < 30; i++) {
-      await new Promise((r) => setTimeout(r, 500));
-      const c = await ctx(), auth = c && c.profile && c.profile.auth;
-      if (auth && auth.user._id === account.id) {
-        switching = false;
-        await remember();
-        location.hash = "#/";
-        log("switched");
-        return;
-      }
+    const ok = await authenticate({ type: "LoginWithToken", token: account.key }, (auth) => auth.user._id === account.id);
+    switching = false;
+    if (ok) {
+      await remember();
+      location.hash = "#/";
+      log("switched");
+      return;
     }
     // The key no longer works (for example, that account logged out in
     // Settings). Forget it, and open the login form for that account.
-    switching = false;
     store(load().filter((a) => a.id !== account.id));
     log("switch failed, the saved key was dropped");
     const b = [...document.querySelectorAll(".phx-acct")].find(shown);
@@ -90,20 +117,16 @@
     loggingIn = true;
     status.textContent = "Logging in…";
     log("logging in");
-    window.core.dispatch({ action: "Ctx", args: { action: "Authenticate", args: { type: "Login", email, password, facebook: false } } });
-    for (let i = 0; i < 30; i++) {
-      await new Promise((r) => setTimeout(r, 500));
-      const c = await ctx(), auth = c && c.profile && c.profile.auth;
-      if (auth && String(auth.user.email).toLowerCase() === email.toLowerCase()) {
-        loggingIn = false;
-        await remember();
-        close();
-        location.hash = "#/";
-        log("logged in");
-        return;
-      }
-    }
+    const ok = await authenticate({ type: "Login", email, password, facebook: false },
+      (auth) => String(auth.user.email).toLowerCase() === email.toLowerCase());
     loggingIn = false;
+    if (ok) {
+      await remember();
+      close();
+      location.hash = "#/";
+      log("logged in");
+      return;
+    }
     status.textContent = "Login failed";
     log("login failed");
   }
