@@ -12,6 +12,9 @@
 # - RemoteFocus: makes the arrow-key focus feel like a TV app. Back returns
 #   to the item you opened, focus starts on episodes, streams or titles, and
 #   the focused item stays in the middle of the screen with an outline.
+# - Phosphor: home, title pages and the stream picker in the Phosphor layout.
+#   It needs the Phosphor theme (theme = "Phosphor"). Turn dx.bi off with it,
+#   because both draw the same pages.
 # - MpvHandoff: the older handoff plugin, for the Electron build.
 { config, lib, pkgs, ... }:
 
@@ -21,10 +24,16 @@ let
 in
 {
   options.programs.stremio-enhanced.plugins = lib.mkOption {
-    type = lib.types.listOf (lib.types.enum [ "MpvHandoffShell" "RemoteKeys" "RemoteFocus" "MpvHandoff" ]);
+    type = lib.types.listOf (lib.types.enum [ "MpvHandoffShell" "RemoteKeys" "RemoteFocus" "Phosphor" "MpvHandoff" ]);
     default = [ ];
     example = [ "MpvHandoffShell" "RemoteKeys" ];
     description = "Plugins from this repo to install into ~/.config/stremio-enhanced/plugins and enable.";
+  };
+
+  options.programs.stremio-enhanced.theme = lib.mkOption {
+    type = lib.types.nullOr (lib.types.enum [ "Phosphor" ]);
+    default = null;
+    description = "Theme from this repo to install and select. null leaves the theme as it is in the app.";
   };
 
   config = lib.mkIf (cfg.plugins != [ ]) {
@@ -32,7 +41,10 @@ in
       (name: lib.nameValuePair "stremio-enhanced/plugins/${file name}" {
         source = ../../files/stremio-enhanced/${file name};
       })
-      cfg.plugins);
+      cfg.plugins) // lib.optionalAttrs (cfg.theme != null) {
+      "stremio-enhanced/themes/${cfg.theme}.theme.css".source =
+        ../../files/stremio-enhanced/${cfg.theme}.theme.css;
+    };
 
     # New plugins start disabled, and switching them on in Stremio's settings
     # needs a mouse. settings.json can't be a home-manager file because the
@@ -41,14 +53,15 @@ in
     home.activation.stremioEnablePlugins =
       let
         enabled = builtins.toJSON (lib.genAttrs (map file cfg.plugins) (_: true));
+        theme = builtins.toJSON (if cfg.theme == null then null else "${cfg.theme}.theme.css");
       in
       lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         f="$HOME/.config/stremio-enhanced/settings.json"
         run mkdir -p "$(dirname "$f")"
         [ -s "$f" ] || run sh -c 'echo "{}" > "$1"' _ "$f"
-        if new=$(${pkgs.jq}/bin/jq --argjson on ${lib.escapeShellArg enabled} '
+        if new=$(${pkgs.jq}/bin/jq --argjson on ${lib.escapeShellArg enabled} --argjson theme ${lib.escapeShellArg theme} '
             .enabledPlugins = ((.enabledPlugins // {}) + $on)
-            | .activeTheme = (.activeTheme // null)' "$f"); then
+            | .activeTheme = ($theme // .activeTheme // null)' "$f"); then
           run sh -c 'printf "%s\n" "$2" > "$1"' _ "$f" "$new"
         else
           warnEcho "stremio: $f isn't valid JSON, plugins not enabled"

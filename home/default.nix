@@ -16,7 +16,8 @@
     # (modules/home/stremio-enhanced.nix): mpv handoff with auto-back, and
     # the remote's Back/Search/List/Home
     imports = [ ../modules/home/stremio-enhanced.nix ];
-    programs.stremio-enhanced.plugins = [ "MpvHandoffShell" "RemoteKeys" "RemoteFocus" ];
+    programs.stremio-enhanced.plugins = [ "MpvHandoffShell" "RemoteKeys" "RemoteFocus" "Phosphor" ];
+    programs.stremio-enhanced.theme = "Phosphor";
 
     programs.home-manager.enable = true;
   };
