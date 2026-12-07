@@ -74,7 +74,38 @@
     switching = false;
     store(load().filter((a) => a.id !== account.id));
     log("switch failed, the saved key was dropped");
-    location.hash = "#/intro?form=login";
+    const b = [...document.querySelectorAll(".phx-acct")].find(shown);
+    if (b) { await open(b); showForm(account.email); }
+  }
+
+  // --- 4. log in to a new account ---
+  // Stremio's own login page cannot be used: while someone is logged in, the
+  // Stremio Web in the shell sends the login page straight back home
+  // (withProtectedRoutes.js). So send the same login that page sends. The
+  // password goes to Stremio's core only. It is never saved or logged, and
+  // the box is emptied once it is sent.
+  let loggingIn = false;
+  async function login(email, password, status) {
+    if (loggingIn || !email || !password) return;
+    loggingIn = true;
+    status.textContent = "Logging in…";
+    log("logging in");
+    window.core.dispatch({ action: "Ctx", args: { action: "Authenticate", args: { type: "Login", email, password, facebook: false } } });
+    for (let i = 0; i < 30; i++) {
+      await new Promise((r) => setTimeout(r, 500));
+      const c = await ctx(), auth = c && c.profile && c.profile.auth;
+      if (auth && String(auth.user.email).toLowerCase() === email.toLowerCase()) {
+        loggingIn = false;
+        await remember();
+        close();
+        location.hash = "#/";
+        log("logged in");
+        return;
+      }
+    }
+    loggingIn = false;
+    status.textContent = "Login failed";
+    log("login failed");
   }
 
   // --- 3. the button and the drop-down ---
@@ -106,6 +137,23 @@
     .phx-acct-item.sel { color: #fff; box-shadow: var(--phx-sink) !important; }
     .phx-acct-item.sel:focus { box-shadow: var(--phx-sink), var(--phx-lift) !important; }
     .phx-acct-item.add { justify-content: center; }
+    .phx-acct-line { height: 1px; margin: calc(4 * var(--u, 1px)) 0; background: rgba(255,255,255,.1); }
+    /* Ink-well text boxes: flat when empty, lifted with text in them. */
+    .phx-acct-field {
+      height: calc(52 * var(--u, 1px)); padding: 0 calc(16 * var(--u, 1px)) !important; border: 0 !important;
+      border-radius: calc(10 * var(--u, 1px)); background: #0c0c0e !important; color: #fff !important;
+      font-size: calc(24 * var(--u, 1px)) !important; box-shadow: none;
+    }
+    .phx-acct-field:not(:placeholder-shown) { box-shadow: var(--phx-lift); }
+    .phx-acct-field::placeholder { color: var(--phx-dim, #8a8a90); }
+    .phx-acct-login {
+      height: calc(52 * var(--u, 1px)); border-radius: calc(8 * var(--u, 1px)); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      background: #f2f2f2; color: #141416; font-size: calc(24 * var(--u, 1px)) !important;
+    }
+    .phx-acct-login:focus { outline-offset: 3px !important; }
+    .phx-acct-status:empty { display: none; }
+    .phx-acct-status { padding: 0 calc(16 * var(--u, 1px)); color: var(--phx-dim, #8a8a90); font-size: calc(21 * var(--u, 1px)) !important; }
   `;
   document.head.appendChild(style);
 
@@ -158,14 +206,20 @@
       el.textContent = name; // text, never HTML
       menu.append(el);
     }
-    menu.append(item("phx-acct-item add", "Add account", () => { close(); location.hash = "#/intro?form=login"; }, icon(PLUS)));
+    menu.append(item("phx-acct-item add", "Add account", () => showForm(""), icon(PLUS)));
     menu.addEventListener("keydown", (e) => {
-      const items = [...menu.querySelectorAll(".phx-acct-item")];
+      const items = [...menu.querySelectorAll(".phx-acct-item, .phx-acct-field, .phx-acct-login")];
       const at = items.indexOf(document.activeElement);
+      const typing = document.activeElement && document.activeElement.tagName === "INPUT";
       if (e.key === "Escape") close();
       else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         const to = items[at + (e.key === "ArrowDown" ? 1 : -1)];
         if (to) to.focus({ preventScroll: true });
+      } else if (typing) {
+        // In a text box, keys are typing. Stremio must not take them as
+        // shortcuts (for example the number keys switch pages).
+        e.stopPropagation();
+        return;
       } else if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();
       e.stopPropagation();
@@ -173,6 +227,41 @@
     menu.addEventListener("focusout", (e) => { if (menu && !menu.contains(e.relatedTarget)) setTimeout(() => { if (menu && !menu.contains(document.activeElement)) close(); }, 0); });
     document.body.append(menu);
     (menu.querySelector(".sel") || menu.firstChild).focus({ preventScroll: true });
+  }
+
+  // "+" turns into the login form: Email, Password and Log in.
+  function showForm(email) {
+    if (!menu) return;
+    const add = menu.querySelector(".phx-acct-item.add");
+    if (!add) return menu.querySelector(".phx-acct-field").focus();
+    const field = (type, label, auto) => {
+      const el = document.createElement("input");
+      el.className = "phx-acct-field";
+      el.type = type;
+      el.placeholder = label;
+      el.setAttribute("aria-label", label);
+      el.autocomplete = auto;
+      el.spellcheck = false;
+      return el;
+    };
+    const mail = field("email", "Email", "off"), pass = field("password", "Password", "off");
+    mail.value = email || "";
+    const status = document.createElement("div");
+    status.className = "phx-acct-status";
+    const send = () => {
+      const p = pass.value;
+      pass.value = "";
+      login(mail.value.trim(), p, status);
+    };
+    const go = item("phx-acct-login", "Log in", send);
+    go.textContent = "Log in";
+    // OK in Email goes to Password. OK in Password logs in.
+    mail.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); pass.focus(); } });
+    pass.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); send(); } });
+    const line = document.createElement("div");
+    line.className = "phx-acct-line";
+    add.replaceWith(line, mail, pass, go, status);
+    (email ? pass : mail).focus({ preventScroll: true });
   }
 
   // Stremio draws a nav bar for each page and keeps old pages in the DOM, so
@@ -190,6 +279,9 @@
   addButtons();
 
   window.addEventListener("hashchange", () => { close(); remember(); });
+  // RemoteKeys sends Back as an Escape to the focused element. After Back
+  // has left a text box, that is the page, not the menu.
+  document.addEventListener("keydown", (e) => { if (menu && e.key === "Escape") close(); });
   setInterval(remember, 10000);
   remember();
   log("running v0.1");
